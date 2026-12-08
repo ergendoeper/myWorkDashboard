@@ -1,0 +1,2469 @@
+<!DOCTYPE html>
+<html lang="de" class="antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Executive Workload & Mindmap Vault – ITSSV</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Drag & Drop visual feedback */
+    .drag-over {
+      background-color: rgba(79, 70, 229, 0.08) !important;
+      border-color: #4f46e5 !important;
+      box-shadow: inset 0 0 0 2px rgba(79, 70, 229, 0.25);
+    }
+    .dragging {
+      opacity: 0.45;
+      transform: scale(0.98);
+    }
+
+    /* Smooth tab transitions */
+    .tab-panel { animation: fadeIn 0.18s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col selection:bg-indigo-600 selection:text-white">
+
+  <!-- TOAST NOTIFICATION CONTAINER (Replaces alert) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
+
+  <!-- CONFIRMATION MODAL (Replaces confirm) -->
+  <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        </div>
+        <div>
+          <h3 id="confirm-title" class="text-base font-bold text-slate-900">Bestätigung erforderlich</h3>
+          <p id="confirm-message" class="text-xs text-slate-600 mt-1.5 leading-relaxed">Möchten Sie diese Aktion wirklich durchführen?</p>
+        </div>
+      </div>
+      <div class="mt-6 flex justify-end gap-2.5">
+        <button id="confirm-cancel" class="px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition">Abbrechen</button>
+        <button id="confirm-ok" class="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition shadow-xs">Bestätigen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       1. LOGIN / VAULT LOCK SCREEN (LOCAL UNLOCK, CREATE, OR GITHUB PULL)
+       ===================================================================== -->
+  <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950">
+    <div class="max-w-lg w-full bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border border-white/20 p-6 sm:p-8">
+
+      <!-- Brand / Lock Header -->
+      <div class="flex flex-col items-center text-center mb-6">
+        <div class="w-14 h-14 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-lg shadow-indigo-600/30 mb-3.5">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </div>
+        <h1 class="text-xl font-bold text-slate-900 tracking-tight">Executive Workload &amp; Mindmap Vault</h1>
+        <p class="text-xs text-slate-500 mt-1 flex items-center gap-1.5">
+          <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+          Client-Side PBKDF2 (250k) &amp; AES-GCM 256-Bit Tresor
+        </p>
+      </div>
+
+      <!-- 3-Mode Switcher: Unlock Local | Create New | Load from GitHub -->
+      <div class="grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-xl mb-5 text-xs font-medium">
+        <button type="button" id="tab-unlock" onclick="setAuthMode('unlock')" class="py-2 px-2 rounded-lg transition bg-white text-slate-900 shadow-xs font-semibold">Entsperren</button>
+        <button type="button" id="tab-create" onclick="setAuthMode('create')" class="py-2 px-2 rounded-lg transition text-slate-600 hover:text-slate-900">Neu anlegen</button>
+        <button type="button" id="tab-github" onclick="setAuthMode('github')" class="py-2 px-2 rounded-lg transition text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1">
+          <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+          <span>Aus GitHub</span>
+        </button>
+      </div>
+
+      <!-- Status Banner for existing local storage -->
+      <div id="vault-status-banner" class="mb-5 p-3 rounded-xl text-xs flex items-center gap-2.5 bg-slate-50 border border-slate-200 text-slate-600">
+        <!-- Populated via JS -->
+      </div>
+
+      <!-- Auth Form -->
+      <form id="auth-form" class="space-y-4">
+        
+        <!-- GitHub Pull Fields (only visible in 'github' mode) -->
+        <div id="auth-github-fields" class="hidden space-y-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="auth-gh-owner" class="block text-[11px] font-semibold text-slate-700 mb-1">GitHub Owner</label>
+              <input type="text" id="auth-gh-owner" value="ergendoeper"
+                class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label for="auth-gh-repo" class="block text-[11px] font-semibold text-slate-700 mb-1">Repository</label>
+              <input type="text" id="auth-gh-repo" value="myWorkDashboard"
+                class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="auth-gh-branch" class="block text-[11px] font-semibold text-slate-700 mb-1">Branch</label>
+              <input type="text" id="auth-gh-branch" value="main"
+                class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label for="auth-gh-path" class="block text-[11px] font-semibold text-slate-700 mb-1">Tresor-Datei im Repo</label>
+              <input type="text" id="auth-gh-path" value="vault-data.enc.json"
+                class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+          <div>
+            <label for="auth-gh-token" class="block text-[11px] font-semibold text-slate-700 mb-1">GitHub Personal Access Token (PAT)</label>
+            <input type="password" id="auth-gh-token" placeholder="github_pat_... oder ghp_... (optional bei Public Repo)"
+              class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <p class="text-[10px] text-slate-500 mt-1">Wird lokal zum Abruf genutzt und bei Erfolg verschlüsselt im Tresor hinterlegt.</p>
+          </div>
+        </div>
+
+        <!-- Master Password -->
+        <div>
+          <label for="master-password" class="block text-xs font-semibold text-slate-700 mb-1.5">Master-Passwort</label>
+          <div class="relative">
+            <input type="password" id="master-password" required minlength="4" placeholder="••••••••••••"
+              class="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition pr-10" />
+            <button type="button" onclick="togglePasswordVisibility('master-password')" class="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600" title="Passwort anzeigen/verbergen">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Confirm Password & Sample Data (only in 'create' mode) -->
+        <div id="confirm-password-group" class="hidden space-y-3">
+          <div>
+            <label for="master-password-confirm" class="block text-xs font-semibold text-slate-700 mb-1.5">Passwort bestätigen</label>
+            <input type="password" id="master-password-confirm" placeholder="••••••••••••"
+              class="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" />
+          </div>
+          <label class="flex items-start gap-2.5 cursor-pointer pt-1">
+            <input type="checkbox" id="include-sample-data" checked class="mt-0.5 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300" />
+            <span class="text-xs text-slate-600 leading-relaxed">
+              Mit realistischen <strong>Führungs-Beispieldaten (ITSSV)</strong> starten (Flight-Level 2, Rekrutierung, ITSSV-Vakanzen &amp; ITOFF-Architekten-Lücke – jederzeit löschbar).
+            </span>
+          </label>
+        </div>
+
+        <div id="auth-error" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium"></div>
+
+        <button type="submit" id="auth-submit-btn" class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-xl shadow-md shadow-indigo-600/20 transition flex items-center justify-center gap-2">
+          <span>Tresor entsperren</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+        </button>
+      </form>
+
+      <!-- Fallback: Import Local Encrypted File on Login Screen -->
+      <div class="mt-5 pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-2">
+        <span class="text-[11px] text-slate-400">Lokale Backup-Datei laden:</span>
+        <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition">
+          <svg class="w-3.5 h-3.5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          <span>.enc.json importieren</span>
+          <input type="file" id="auth-file-import" accept=".json,.enc.json" class="hidden" onchange="handleEncryptedFileImport(event, true)" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       2. MAIN APPLICATION WORKSPACE (HIDDEN UNTIL UNLOCKED)
+       ===================================================================== -->
+  <div id="app-shell" class="hidden flex-col min-h-screen">
+
+    <!-- TOP NAVIGATION & EXECUTIVE CONTROLS -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-2xs">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-wrap items-center justify-between gap-3 py-3">
+
+          <!-- Brand & Security Indicator -->
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-xs">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h1 class="text-base font-bold text-slate-900 tracking-tight">Führungs- &amp; Kapazitätsübersicht</h1>
+                <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200" title="Alle Daten sind mit AES-GCM 256-Bit verschlüsselt">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> AES-256 Tresor
+                </span>
+              </div>
+              <p class="text-xs text-slate-500">Transparenz über ITSSV Core Job, eigene Vakanzen &amp; Organisations-Lücken</p>
+            </div>
+          </div>
+
+          <!-- Global Controls -->
+          <div class="flex flex-wrap items-center gap-2">
+
+            <!-- Weekly Norm Hours (40h vs 42h CH Standard) + Unit Switcher -->
+            <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs gap-1">
+              <select id="weekly-norm-select" onchange="changeWeeklyNorm(this.value)" title="100% Soll-Arbeitszeit pro Woche" class="bg-white text-slate-700 font-semibold px-2 py-1 rounded-lg shadow-2xs focus:outline-none cursor-pointer">
+                <option value="42">42h/Wo</option>
+                <option value="40">40h/Wo</option>
+              </select>
+              <select id="display-unit-select" onchange="changeDisplayUnit(this.value)" title="Anzeigeeinheit für Aufwände" class="bg-white text-slate-800 font-semibold px-2.5 py-1 rounded-lg shadow-2xs focus:outline-none cursor-pointer">
+                <option value="month">Std. / Monat</option>
+                <option value="week">Std. / Woche</option>
+                <option value="fte">% Pensum</option>
+              </select>
+            </div>
+
+            <!-- Chef-Präsentationsmodus Toggle -->
+            <button id="btn-presentation-mode" onclick="togglePresentationMode()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition bg-white text-slate-700 border-slate-300 hover:bg-slate-50" title="Blendet Bearbeitungs-Buttons & GitHub-Einstellungen für das 1:1 mit dem Chef aus">
+              <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/></svg>
+              <span id="presentation-label">Chef-Modus</span>
+            </button>
+
+            <!-- GitHub Sync & Backup Button -->
+            <button onclick="openGithubModal()" class="edit-control inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 transition" title="Verschlüsselten Tresor mit GitHub synchronisieren oder lokal sichern">
+              <svg class="w-4 h-4 text-slate-700" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+              <span class="hidden sm:inline">GitHub Sync</span>
+              <span id="gh-sync-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+            </button>
+
+            <!-- Add Task CTA -->
+            <button onclick="openTaskModal()" class="edit-control inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+              <span>Aufgabe</span>
+            </button>
+
+            <!-- Lock Vault Button -->
+            <button onclick="lockVault()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-900 text-white transition" title="Löscht Klartext aus dem Arbeitsspeicher und sperrt den Tresor">
+              <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+              <span class="hidden md:inline">Sperren</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 MAIN VIEW TABS -->
+        <nav class="flex gap-1 overflow-x-auto pt-1 -mb-px" aria-label="Ansichten">
+          <button onclick="switchView('dashboard')" id="nav-dashboard" class="view-tab group inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold border-b-2 border-indigo-600 text-indigo-600 whitespace-nowrap transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/></svg>
+            <span>1. Management-Dashboard</span>
+          </button>
+          <button onclick="switchView('mindmap')" id="nav-mindmap" class="view-tab group inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300 whitespace-nowrap transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"/></svg>
+            <span>2. Dynamische Mindmap</span>
+          </button>
+          <button onclick="switchView('eisenhower')" id="nav-eisenhower" class="view-tab group inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300 whitespace-nowrap transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+            <span>3. Eisenhower-Matrix</span>
+          </button>
+          <button onclick="switchView('kanban')" id="nav-kanban" class="view-tab group inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300 whitespace-nowrap transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"/></svg>
+            <span>4. Kanban-Board</span>
+            <span id="kanban-count-badge" class="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-100 text-slate-600">0</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- PRESENTATION MODE BANNER -->
+    <div id="presentation-banner" class="hidden bg-indigo-950 text-white text-xs py-2 px-4">
+      <div class="max-w-7xl mx-auto flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded bg-indigo-700 font-semibold text-[11px]">Chef-Modus (Präsentation)</span>
+          <span class="text-indigo-200">Bearbeitungs-Buttons &amp; Sync-Einstellungen sind für das 1:1-Gespräch ausgeblendet.</span>
+        </div>
+        <button onclick="togglePresentationMode()" class="underline hover:text-white font-semibold">Beenden</button>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+      <!-- =================================================================
+           VIEW 1: MANAGEMENT-DASHBOARD (CHEF-VIEW)
+           ================================================================= -->
+      <section id="view-dashboard" class="tab-panel space-y-6">
+
+        <!-- 4 Top KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="dashboard-kpis"></div>
+
+        <!-- Executive Argumentation Callout -->
+        <div id="executive-insight-box" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-2xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4"></div>
+
+        <!-- Charts Grid: Origin Distribution & Eisenhower Matrix Breakdown -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+          <!-- Chart 1: Herkunft / Ursache (Core vs. Lücken) -->
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-2xs flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <h2 class="text-sm font-bold text-slate-900">Kapazitätsverteilung nach Herkunft</h2>
+                <span class="text-[11px] font-medium text-slate-400">Warum fällt die Arbeit an?</span>
+              </div>
+              <p class="text-xs text-slate-500 mb-6">Gegenüberstellung von regulärer ITSSV-Führungsarbeit und kommissarischer Lücken-Abdeckung.</p>
+
+              <!-- Donut SVG + Legend -->
+              <div class="flex flex-col sm:flex-row items-center gap-6 my-2" id="origin-chart-container"></div>
+            </div>
+            <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+              <span id="fte-baseline-label">Richtwert 100% FTE: 181.9 Std./Monat (42h/Woche)</span>
+              <span id="total-tasks-summary" class="font-semibold text-slate-700">0 Aufgaben</span>
+            </div>
+          </div>
+
+          <!-- Chart 2: Eisenhower Prioritäten-Verteilung -->
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-2xs flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <h2 class="text-sm font-bold text-slate-900">Zeitaufwand nach Wichtigkeit &amp; Dringlichkeit</h2>
+                <span class="text-[11px] font-medium text-slate-400">Eisenhower-Dimensionen</span>
+              </div>
+              <p class="text-xs text-slate-500 mb-6">Zeigt, ob strategische Führungsarbeit (Wichtig / Nicht dringend) durch operative Engpässe verdrängt wird.</p>
+
+              <div class="space-y-4" id="eisenhower-bars-container"></div>
+            </div>
+            <div class="mt-6 pt-4 border-t border-slate-100 text-xs text-slate-500">
+              <span class="font-semibold text-amber-700">Engpass-Indikator:</span> Hohe Werte in <em>„Nicht wichtig &amp; Dringend“</em> zeigen fehlende Delegationsmöglichkeiten durch offene Stellen.
+            </div>
+          </div>
+        </div>
+
+        <!-- Detailed Structured Table for Management Review -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Gesamtübersicht aller Aufgaben &amp; Soll-Aufwände</h3>
+              <p class="text-xs text-slate-500">Filterbar nach Herkunft für gezielte Durchsprache im 1:1</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="table-filter-origin" onchange="renderDashboard()" class="text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="ALL">Alle Herkunfts-Kategorien</option>
+                <option value="core">Reguläre Führungsarbeit (ITSSV Core Job)</option>
+                <option value="itssv_gap">Kompensation – Offene Stellen ITSSV</option>
+                <option value="org_gap">Kompensation – Lücken Organisation (z. B. ITOFF)</option>
+              </select>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50/80 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                  <th class="py-3 px-6">Aufgabe / Verantwortung</th>
+                  <th class="py-3 px-4">Herkunft</th>
+                  <th class="py-3 px-4">Wichtigkeit / Dringlichkeit</th>
+                  <th class="py-3 px-4">Typ / Status</th>
+                  <th class="py-3 px-4 text-right">Originaleingabe</th>
+                  <th class="py-3 px-6 text-right">Normierter Aufwand</th>
+                  <th class="py-3 px-4 text-right edit-control">Aktion</th>
+                </tr>
+              </thead>
+              <tbody id="dashboard-table-body" class="divide-y divide-slate-100 text-xs"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- =================================================================
+           VIEW 2: DYNAMISCHE MINDMAP (SVG + INTERAKTIVE KNOTEN + FILTER)
+           ================================================================= -->
+      <section id="view-mindmap" class="tab-panel hidden space-y-4">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">Dynamische Verantwortungs-Mindmap</h2>
+            <p class="text-xs text-slate-500">Struktur von Ihrer Führungsrolle zu den 3 Hauptursachen und Einzelaufgaben. Klicken Sie auf einen Knoten zum Bearbeiten.</p>
+          </div>
+          <!-- Filters & Legend -->
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="mm-filter-eisenhower" onchange="renderMindmap()" class="text-xs bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="ALL">Alle Prioritäten</option>
+              <option value="do">Nur Wichtig &amp; Dringend</option>
+              <option value="schedule">Nur Wichtig &amp; Nicht dringend</option>
+              <option value="delegate">Nur Nicht wichtig &amp; Dringend</option>
+              <option value="eliminate">Nur Nicht wichtig &amp; Nicht dringend</option>
+            </select>
+            <select id="mm-filter-type" onchange="renderMindmap()" class="text-xs bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="ALL">Alle Typen</option>
+              <option value="recurring">Nur Daueraufgaben</option>
+              <option value="project">Nur Einzelaufgaben</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Mindmap Interactive Canvas Container -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-x-auto relative" id="mindmap-wrapper">
+          <div id="mindmap-canvas" class="relative min-w-[1040px] p-8 select-none">
+            <!-- SVG Bezier Connector Lines Layer -->
+            <svg id="mindmap-svg-lines" class="absolute inset-0 w-full h-full pointer-events-none z-0"></svg>
+
+            <!-- 3-Column Tree Layout (Root -> 3 Branches -> Leaf Tasks) -->
+            <div class="relative z-10 grid grid-cols-12 gap-8 items-center">
+
+              <!-- Column 1: Central Root Node (3 cols) -->
+              <div class="col-span-3 flex justify-center">
+                <div id="mm-root-node" class="bg-slate-900 text-white rounded-2xl p-5 shadow-xl border-2 border-indigo-500/50 w-full max-w-[235px] text-center">
+                  <div class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-indigo-600/30 text-indigo-300 mb-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                  </div>
+                  <div class="text-[11px] font-bold tracking-wide uppercase text-indigo-300">Führung ITSSV</div>
+                  <div class="text-sm font-bold mt-0.5 leading-snug">Meine Arbeit &amp; Verantwortung</div>
+                  <div id="mm-root-total" class="mt-3 pt-2.5 border-t border-slate-700 text-xs font-semibold text-emerald-400">
+                    0 Std. / Monat
+                  </div>
+                </div>
+              </div>
+
+              <!-- Column 2 & 3: Branches + Leaves (9 cols) -->
+              <div class="col-span-9 space-y-8" id="mm-branches-container"></div>
+
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           VIEW 3: EISENHOWER-MATRIX (2x2 GRID + DRAG & DROP)
+           ================================================================= -->
+      <section id="view-eisenhower" class="tab-panel hidden space-y-4">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">Eisenhower-Prioritätenmatrix (Wichtigkeit / Dringlichkeit)</h2>
+            <p class="text-xs text-slate-500">Ziehen Sie Aufgaben per Drag &amp; Drop zwischen den Quadranten, um Prioritäten im Gespräch live neu zu bewerten.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-medium border border-emerald-200">Core Job</span>
+            <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 font-medium border border-amber-200">Offene Stellen ITSSV</span>
+            <span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-medium border border-rose-200">Lücke Organisation</span>
+          </div>
+        </div>
+
+        <!-- 2x2 Quadrants Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5" id="eisenhower-grid"></div>
+      </section>
+
+      <!-- =================================================================
+           VIEW 4: KANBAN-BOARD (EINZELAUFGABEN + OPTIONALER TOGGLE)
+           ================================================================= -->
+      <section id="view-kanban" class="tab-panel hidden space-y-4">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">Kanban-Board für Einzelaufgaben &amp; Projekte</h2>
+            <p class="text-xs text-slate-500">
+              Wiederkehrende Daueraufgaben (z. B. 1:1 Meetings) werden standardmäßig ausgeblendet, damit das Board fokussiert bleibt.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="inline-flex items-center gap-2 text-xs text-slate-600 bg-slate-100 px-3 py-1.5 rounded-xl cursor-pointer select-none">
+              <input type="checkbox" id="kanban-show-recurring" onchange="renderKanban()" class="rounded text-indigo-600 focus:ring-indigo-500 border-slate-300" />
+              <span id="recurring-hidden-notice">0 Daueraufgaben ausgeblendet</span>
+            </label>
+            <button onclick="openTaskModal(null, { type: 'project' })" class="edit-control inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition">
+              <span>+ Einzelaufgabe</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Kanban Columns -->
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4" id="kanban-board"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- =====================================================================
+       3. TASK ADD / EDIT MODAL
+       ===================================================================== -->
+  <div id="task-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-6 sm:p-7 border border-slate-200 my-8">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+        <h3 id="task-modal-title" class="text-base font-bold text-slate-900">Neue Aufgabe erfassen</h3>
+        <button onclick="closeTaskModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="task-form" class="mt-5 space-y-4">
+        <input type="hidden" id="task-id" />
+
+        <!-- Title -->
+        <div>
+          <label for="task-title" class="block text-xs font-semibold text-slate-700 mb-1">Aufgabentitel *</label>
+          <input type="text" id="task-title" required placeholder="z. B. Flight-Level 2 Planung Q2 oder SSV-Architektur-Abstimmung"
+            class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <!-- Description -->
+        <div>
+          <label for="task-desc" class="block text-xs font-semibold text-slate-700 mb-1">Beschreibung / Kontext (optional)</label>
+          <textarea id="task-desc" rows="2" placeholder="Warum fällt diese Aufgabe an? Welche Auswirkungen hat sie?"
+            class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        </div>
+
+        <!-- Origin / Herkunft -->
+        <div>
+          <label for="task-origin" class="block text-xs font-semibold text-slate-700 mb-1">Herkunft / Kategorie *</label>
+          <select id="task-origin" required class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="core">Reguläre Führungsarbeit (ITSSV Core Job)</option>
+            <option value="itssv_gap">Kompensation – Offene Stellen ITSSV (Eigene Abteilung)</option>
+            <option value="org_gap">Kompensation – Lücken in der Organisation (z. B. ITOFF)</option>
+          </select>
+        </div>
+
+        <!-- Eisenhower Matrix Quadrant -->
+        <div>
+          <label for="task-eisenhower" class="block text-xs font-semibold text-slate-700 mb-1">Eisenhower-Dimension (Wichtigkeit / Dringlichkeit) *</label>
+          <select id="task-eisenhower" required class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="do">Wichtig &amp; Dringend (Sofort / Fokus)</option>
+            <option value="schedule">Wichtig &amp; Nicht dringend (Strategie / Planen)</option>
+            <option value="delegate">Nicht wichtig &amp; Dringend (Delegieren / Vakanz-Engpass)</option>
+            <option value="eliminate">Nicht wichtig &amp; Nicht dringend (Eliminieren / Parken)</option>
+          </select>
+        </div>
+
+        <!-- Soll-Aufwand & Zeitbereich -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="task-effort-val" class="block text-xs font-semibold text-slate-700 mb-1">Soll-Aufwand (Stunden) *</label>
+            <input type="number" id="task-effort-val" required min="0.5" max="500" step="0.5" value="4"
+              class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="task-effort-period" class="block text-xs font-semibold text-slate-700 mb-1">Zeitbereich *</label>
+            <select id="task-effort-period" required class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="Woche">Std. / Woche</option>
+              <option value="Monat">Std. / Monat</option>
+              <option value="Quartal">Std. / Quartal</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Aufgabentyp Toggle & Kanban Status -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-semibold text-slate-800">Aufgabentyp &amp; Kanban-Tracking</div>
+              <div class="text-[11px] text-slate-500">Nur Einzelaufgaben/Projekte erscheinen standardmäßig im Kanban.</div>
+            </div>
+            <select id="task-type" onchange="toggleKanbanStatusVisibility()" class="text-xs font-semibold bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="recurring">Daueraufgabe / Wiederkehrend</option>
+              <option value="project">Einzelaufgabe / Projekt (Kanban)</option>
+            </select>
+          </div>
+
+          <div id="kanban-status-field" class="hidden pt-2 border-t border-slate-200">
+            <label for="task-kanban-status" class="block text-xs font-semibold text-slate-700 mb-1">Kanban-Status</label>
+            <select id="task-kanban-status" class="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="backlog">Backlog</option>
+              <option value="in_progress">In Arbeit</option>
+              <option value="blocked">Wartet / Blockiert</option>
+              <option value="done">Erledigt</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="pt-3 flex items-center justify-between gap-3">
+          <button type="button" id="btn-delete-task" onclick="deleteCurrentModalTask()" class="hidden px-3.5 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-xl transition">
+            Aufgabe löschen
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeTaskModal()" class="px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition">Abbrechen</button>
+            <button type="submit" class="px-5 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs transition">Verschlüsselt speichern</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       4. GITHUB API SYNC & BACKUP MODAL
+       ===================================================================== -->
+  <div id="github-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full p-6 sm:p-7 border border-slate-200 my-8">
+
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900">GitHub Sync &amp; Verschlüsseltes Backup</h3>
+            <p class="text-xs text-slate-500">Synchronisiert ausschließlich den AES-GCM-256 verschlüsselten Blob (.enc.json)</p>
+          </div>
+        </div>
+        <button onclick="closeGithubModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="mt-5 space-y-5">
+
+        <!-- Repository Configuration -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="gh-owner" class="block text-xs font-semibold text-slate-700 mb-1">Repository Owner</label>
+            <input type="text" id="gh-owner" value="ergendoeper"
+              class="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="gh-repo" class="block text-xs font-semibold text-slate-700 mb-1">Repository Name</label>
+            <input type="text" id="gh-repo" value="myWorkDashboard"
+              class="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="gh-branch" class="block text-xs font-semibold text-slate-700 mb-1">Branch</label>
+            <input type="text" id="gh-branch" value="main"
+              class="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="gh-path" class="block text-xs font-semibold text-slate-700 mb-1">Dateipfad im Repo</label>
+            <input type="text" id="gh-path" value="vault-data.enc.json"
+              class="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+
+        <!-- Personal Access Token + Storage Option -->
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="gh-token" class="block text-xs font-semibold text-slate-800">GitHub Personal Access Token (PAT)</label>
+              <button type="button" onclick="togglePasswordVisibility('gh-token')" class="text-[11px] text-indigo-600 hover:underline font-medium">Anzeigen / Verbergen</button>
+            </div>
+            <input type="password" id="gh-token" placeholder="github_pat_... oder ghp_..."
+              class="w-full px-3.5 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <div>
+            <label for="gh-token-storage" class="block text-[11px] font-semibold text-slate-700 mb-1">Token-Speicherort (Sicherheit)</label>
+            <select id="gh-token-storage" class="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="vault">Sicher im AES-256 Tresor verschlüsselt speichern (Empfohlen)</option>
+              <option value="session">Nur für aktuelle Browser-Sitzung merken (SessionStorage)</option>
+              <option value="none">Nicht speichern (bei jedem Sync neu eingeben)</option>
+            </select>
+          </div>
+
+          <!-- Collapsible How-To Guide for Token Creation -->
+          <details class="text-xs text-slate-600 pt-1">
+            <summary class="cursor-pointer font-semibold text-indigo-600 hover:text-indigo-800 select-none">
+              Anleitung: Wie erstelle ich einen GitHub Personal Access Token?
+            </summary>
+            <ol class="mt-2 space-y-1.5 list-decimal list-inside text-[11px] text-slate-600 bg-white p-3 rounded-xl border border-slate-200 leading-relaxed">
+              <li>Öffne auf GitHub: <strong>Settings &rarr; Developer settings &rarr; Personal access tokens &rarr; Fine-grained tokens</strong>.</li>
+              <li>Klicke auf <strong>Generate new token</strong>, vergib einen Namen (z. B. <em>WorkDashboardSync</em>) und wähle unter <em>Repository access</em> nur <strong>Only select repositories &rarr; myWorkDashboard</strong>.</li>
+              <li>Setze unter <em>Permissions &rarr; Repository permissions</em> den Eintrag <strong>Contents</strong> auf <strong>Read and write</strong>.</li>
+              <li>Generiere den Token und kopiere ihn oben in das Feld.</li>
+            </ol>
+          </details>
+        </div>
+
+        <!-- Sync Status Box -->
+        <div id="gh-status-box" class="p-3.5 rounded-xl bg-slate-100 border border-slate-200 text-xs flex items-center justify-between gap-3">
+          <div>
+            <div class="font-semibold text-slate-800" id="gh-status-title">Bereit für Synchronisation</div>
+            <div class="text-[11px] text-slate-500 mt-0.5" id="gh-status-detail">Noch kein GitHub-Sync in dieser Sitzung ausgeführt.</div>
+          </div>
+          <span id="gh-sha-badge" class="hidden px-2 py-0.5 rounded bg-white border border-slate-200 font-mono text-[10px] text-slate-600">SHA: -</span>
+        </div>
+
+        <!-- Primary GitHub Push & Pull Actions -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button type="button" id="btn-gh-push" onclick="pushVaultToGithub()" class="py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs rounded-xl shadow-xs transition flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+            <span>Ins GitHub-Repo pushen (Speichern)</span>
+          </button>
+          <button type="button" id="btn-gh-pull" onclick="pullVaultFromGithub()" class="py-2.5 px-4 bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs rounded-xl shadow-xs transition flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10"/></svg>
+            <span>Aus GitHub-Repo laden (Pull)</span>
+          </button>
+        </div>
+
+        <!-- Classic Local File Export/Import & Clear Data Fallback -->
+        <div class="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="exportEncryptedFile()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition">
+              <svg class="w-3.5 h-3.5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              <span>Lokaler Download (.enc.json)</span>
+            </button>
+            <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition">
+              <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+              <span>Datei importieren</span>
+              <input type="file" accept=".json,.enc.json" class="hidden" onchange="handleEncryptedFileImport(event, false); closeGithubModal();" />
+            </label>
+          </div>
+          <button type="button" onclick="closeGithubModal(); confirmClearAllTasks();" class="text-rose-600 hover:underline font-medium px-2 py-1">
+            Alle Aufgaben leeren
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       APPLICATION JAVASCRIPT (CRYPTO, GITHUB REST API, STATE, RENDERERS)
+       ===================================================================== -->
+  <script>
+    /**
+     * CONSTANTS & DOMAIN DEFINITIONS
+     */
+    const STORAGE_KEY = 'exec_workload_vault_v2';
+    const SESSION_TOKEN_KEY = 'exec_workload_gh_session_token';
+    const WEEKS_PER_MONTH = 4.33;
+
+    const ORIGINS = {
+      core: {
+        id: 'core',
+        label: 'Reguläre Führungsarbeit (ITSSV Core Job)',
+        shortLabel: 'ITSSV Core Job',
+        description: 'Planmäßige Führungs-, Strategie- & Teamaufgaben',
+        colorHex: '#10b981', // Emerald 500
+        badgeBg: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        borderClass: 'border-emerald-500'
+      },
+      itssv_gap: {
+        id: 'itssv_gap',
+        label: 'Kompensation – Offene Stellen ITSSV',
+        shortLabel: 'Offene Stellen ITSSV',
+        description: 'Kommissarische Verantwortung wegen Vakanzen im eigenen Team',
+        colorHex: '#f59e0b', // Amber 500
+        badgeBg: 'bg-amber-50 text-amber-800 border-amber-200',
+        borderClass: 'border-amber-500'
+      },
+      org_gap: {
+        id: 'org_gap',
+        label: 'Kompensation – Lücken Organisation (z. B. ITOFF)',
+        shortLabel: 'Lücke Organisation',
+        description: 'Aufgaben wegen fehlender Rollen in Nachbarbereichen (z. B. SSV-Architekt)',
+        colorHex: '#f43f5e', // Rose 500
+        badgeBg: 'bg-rose-50 text-rose-700 border-rose-200',
+        borderClass: 'border-rose-500'
+      }
+    };
+
+    const EISENHOWER = {
+      do: {
+        id: 'do',
+        label: 'Wichtig & Dringend',
+        subtitle: 'Sofort erledigen / Krise & Fokus',
+        colorHex: '#f43f5e',
+        dotClass: 'bg-rose-500',
+        headerBg: 'bg-rose-50/80 border-rose-200 text-rose-900',
+        badgeBg: 'bg-rose-100 text-rose-800'
+      },
+      schedule: {
+        id: 'schedule',
+        label: 'Wichtig & Nicht dringend',
+        subtitle: 'Strategie, Planung & Weiterentwicklung',
+        colorHex: '#4f46e5',
+        dotClass: 'bg-indigo-600',
+        headerBg: 'bg-indigo-50/80 border-indigo-200 text-indigo-900',
+        badgeBg: 'bg-indigo-100 text-indigo-800'
+      },
+      delegate: {
+        id: 'delegate',
+        label: 'Nicht wichtig & Dringend',
+        subtitle: 'Eigentlich delegieren (Vakanz-Engpass!)',
+        colorHex: '#f59e0b',
+        dotClass: 'bg-amber-500',
+        headerBg: 'bg-amber-50/80 border-amber-200 text-amber-900',
+        badgeBg: 'bg-amber-100 text-amber-800'
+      },
+      eliminate: {
+        id: 'eliminate',
+        label: 'Nicht wichtig & Nicht dringend',
+        subtitle: 'Eliminieren, reduzieren oder parken',
+        colorHex: '#64748b',
+        dotClass: 'bg-slate-400',
+        headerBg: 'bg-slate-100 border-slate-200 text-slate-800',
+        badgeBg: 'bg-slate-200 text-slate-700'
+      }
+    };
+
+    const KANBAN_COLS = {
+      backlog: { id: 'backlog', label: 'Backlog', dot: 'bg-slate-400', headerBg: 'bg-slate-100/80' },
+      in_progress: { id: 'in_progress', label: 'In Arbeit', dot: 'bg-indigo-600', headerBg: 'bg-indigo-50/80' },
+      blocked: { id: 'blocked', label: 'Wartet / Blockiert', dot: 'bg-amber-500', headerBg: 'bg-amber-50/80' },
+      done: { id: 'done', label: 'Erledigt', dot: 'bg-emerald-500', headerBg: 'bg-emerald-50/80' }
+    };
+
+    const PERIOD_LABELS = {
+      Woche: 'Std. / Woche',
+      Monat: 'Std. / Monat',
+      Quartal: 'Std. / Quartal'
+    };
+
+    /**
+     * IN-MEMORY STATE (Cleared immediately upon Lock)
+     */
+    let appState = {
+      cryptoKey: null,       // CryptoKey object (AES-GCM 256) held only in RAM
+      salt: null,            // Uint8Array salt for PBKDF2
+      tasks: [],             // Decrypted array of task objects
+      weeklyNormHours: 42,   // Configurable 42h (CH) or 40h
+      githubConfig: {
+        owner: 'ergendoeper',
+        repo: 'myWorkDashboard',
+        branch: 'main',
+        path: 'vault-data.enc.json',
+        tokenStorage: 'vault', // 'vault' | 'session' | 'none'
+        encryptedVaultToken: '',
+        lastSyncAt: null,
+        lastCommitSha: null
+      },
+      runtimeGithubToken: '', // Token currently active in RAM
+      activeView: 'dashboard',
+      displayUnit: 'month',   // 'month' | 'week' | 'fte'
+      presentationMode: false,
+      authMode: 'unlock'
+    };
+
+    /**
+     * REALISTIC EXECUTIVE SAMPLE DATA (ITSSV)
+     */
+    function getSampleTasks() {
+      return [
+        {
+          id: 't-' + crypto.randomUUID(),
+          title: 'Flight-Level 2 Planung (Quartalszyklus)',
+          description: 'Strategische Koordination der Abhängigkeiten und Kapazitäten über alle ITSSV-Teams hinweg.',
+          origin: 'core',
+          eisenhower: 'schedule',
+          effortValue: 16,
+          effortPeriod: 'Quartal',
+          type: 'project',
+          kanbanStatus: 'in_progress'
+        },
+        {
+          id: 't-' + crypto.randomUUID(),
+          title: 'Mitarbeiter-Management & 1:1 Führungsmeetings',
+          description: 'Regelmäßige Einzelgespräche, Zielvereinbarungen und Team-Syncs.',
+          origin: 'core',
+          eisenhower: 'schedule',
+          effortValue: 6,
+          effortPeriod: 'Woche',
+          type: 'recurring',
+          kanbanStatus: 'backlog'
+        },
+        {
+          id: 't-' + crypto.randomUUID(),
+          title: 'Rekrutierung & Bewerbungsgespräche ITSSV',
+          description: 'Sichtung von Dossiers, strukturierte Interviews und Abstimmung mit HR für offene Stellen.',
+          origin: 'core',
+          eisenhower: 'do',
+          effortValue: 4,
+          effortPeriod: 'Woche',
+          type: 'project',
+          kanbanStatus: 'in_progress'
+        },
+        {
+          id: 't-' + crypto.randomUUID(),
+          title: 'Führungsmeeting & Management-Reporting',
+          description: 'Wöchentlicher Abgleich auf Bereichsebene.',
+          origin: 'core',
+          eisenhower: 'schedule',
+          effortValue: 3,
+          effortPeriod: 'Woche',
+          type: 'recurring',
+          kanbanStatus: 'backlog'
+        },
+        {
+          id: 't-' + crypto.randomUUID(),
+          title: 'Kommissarische fachliche Leitung offene Stelle ITSSV',
+          description: 'Übernahme operativer Entscheidungen und Eskalationen, da Schlüsselstelle in ITSSV noch unbesetzt ist.',
+          origin: 'itssv_gap',
+          eisenhower: 'do',
+          effortValue: 8,
+          effortPeriod: 'Woche',
+          type: 'recurring',
+          kanbanStatus: 'backlog'
+        },
+        {
+          id: 't-' + crypto.randomUUID(),
+          title: 'Operatives Tagesgeschäft & Freigaben (Vakanz-Vertretung)',
+          description: 'Dringende operative Tickets und Freigaben, die eigentlich an die offene ITSSV-Stelle delegiert würden.',
+          origin: 'itssv_gap',
+          eisenhower: 'delegate',
+          effortValue: 5,
+          effortPeriod: 'Woche',
+          type: 'recurring',
+          kanbanStatus: 'backlog'
+        },
+        {
+          id: 't-' + crypto.randomUUID(),
+          title: 'SSV-Architektur-Abstimmung (Fehlender Architekt ITOFF)',
+          description: 'Architektur-Vorgaben klären, da der Architekt für SSV in der Organisation ITOFF besprochen, aber noch nicht ausgeschrieben wurde.',
+          origin: 'org_gap',
+          eisenhower: 'do',
+          effortValue: 6,
+          effortPeriod: 'Woche',
+          type: 'project',
+          kanbanStatus: 'blocked'
+        },
+        {
+          id: 't-' + crypto.randomUUID(),
+          title: 'Schnittstellen-Klärung & Workarounds zu ITOFF',
+          description: 'Manuelle Koordination zwischen ITSSV und ITOFF aufgrund unklarer Rollenabgrenzung.',
+          origin: 'org_gap',
+          eisenhower: 'delegate',
+          effortValue: 12,
+          effortPeriod: 'Monat',
+          type: 'project',
+          kanbanStatus: 'in_progress'
+        }
+      ];
+    }
+
+    /**
+     * =====================================================================
+     * WEB CRYPTO API ENGINE (PBKDF2 250k + AES-GCM 256-BIT)
+     * =====================================================================
+     */
+    const textEncoder = new TextEncoder();
+    const textDecoder = new TextDecoder();
+
+    function bufferToBase64(buf) {
+      const bytes = new Uint8Array(buf);
+      let binary = '';
+      for (let i = 0; i < bytes.byteLength; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary);
+    }
+
+    function base64ToBuffer(base64) {
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return bytes;
+    }
+
+    async function deriveKeyFromPassword(password, salt) {
+      const keyMaterial = await crypto.subtle.importKey(
+        'raw',
+        textEncoder.encode(password),
+        { name: 'PBKDF2' },
+        false,
+        ['deriveKey']
+      );
+      return await crypto.subtle.deriveKey(
+        {
+          name: 'PBKDF2',
+          salt: salt,
+          iterations: 250000,
+          hash: 'SHA-256'
+        },
+        keyMaterial,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt']
+      );
+    }
+
+    function buildPlaintextVaultObject() {
+      const ghConfigToSave = {
+        owner: appState.githubConfig.owner,
+        repo: appState.githubConfig.repo,
+        branch: appState.githubConfig.branch,
+        path: appState.githubConfig.path,
+        tokenStorage: appState.githubConfig.tokenStorage,
+        encryptedVaultToken: appState.githubConfig.tokenStorage === 'vault' ? appState.runtimeGithubToken : '',
+        lastSyncAt: appState.githubConfig.lastSyncAt,
+        lastCommitSha: appState.githubConfig.lastCommitSha
+      };
+
+      return {
+        tasks: appState.tasks,
+        weeklyNormHours: appState.weeklyNormHours,
+        githubConfig: ghConfigToSave
+      };
+    }
+
+    async function encryptPayload(dataObj, cryptoKey, salt) {
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const plaintextBytes = textEncoder.encode(JSON.stringify(dataObj));
+      const cipherBuffer = await crypto.subtle.encrypt(
+        { name: 'AES-GCM', iv: iv },
+        cryptoKey,
+        plaintextBytes
+      );
+
+      return {
+        version: 2,
+        algorithm: 'AES-GCM-256',
+        kdf: 'PBKDF2-SHA256-250k',
+        updatedAt: new Date().toISOString(),
+        salt: bufferToBase64(salt),
+        iv: bufferToBase64(iv),
+        ciphertext: bufferToBase64(cipherBuffer)
+      };
+    }
+
+    async function decryptPayload(vaultEnvelope, password) {
+      const salt = base64ToBuffer(vaultEnvelope.salt);
+      const iv = base64ToBuffer(vaultEnvelope.iv);
+      const ciphertext = base64ToBuffer(vaultEnvelope.ciphertext);
+
+      const cryptoKey = await deriveKeyFromPassword(password, salt);
+      const decryptedBuffer = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv: iv },
+        cryptoKey,
+        ciphertext
+      );
+
+      const plaintext = textDecoder.decode(decryptedBuffer);
+      return {
+        data: JSON.parse(plaintext),
+        cryptoKey,
+        salt
+      };
+    }
+
+    async function saveVaultToLocalStorage() {
+      if (!appState.cryptoKey || !appState.salt) return;
+      try {
+        const envelope = await encryptPayload(buildPlaintextVaultObject(), appState.cryptoKey, appState.salt);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(envelope));
+      } catch (err) {
+        console.error('Encryption save error:', err);
+        showToast('Fehler beim Verschlüsseln der Daten.', 'error');
+      }
+    }
+
+    function applyDecryptedDataToState(data, cryptoKey, salt, overrideGithubMeta = null) {
+      appState.cryptoKey = cryptoKey;
+      appState.salt = salt;
+      appState.tasks = Array.isArray(data.tasks) ? data.tasks : [];
+      appState.weeklyNormHours = data.weeklyNormHours || 42;
+
+      if (data.githubConfig) {
+        appState.githubConfig = { ...appState.githubConfig, ...data.githubConfig };
+      }
+      if (overrideGithubMeta) {
+        appState.githubConfig = { ...appState.githubConfig, ...overrideGithubMeta };
+      }
+
+      // Restore GitHub PAT from vault or sessionStorage if available
+      if (overrideGithubMeta && overrideGithubMeta.token) {
+        appState.runtimeGithubToken = overrideGithubMeta.token;
+        appState.githubConfig.tokenStorage = 'vault';
+      } else if (appState.githubConfig.tokenStorage === 'vault' && appState.githubConfig.encryptedVaultToken) {
+        appState.runtimeGithubToken = appState.githubConfig.encryptedVaultToken;
+      } else if (appState.githubConfig.tokenStorage === 'session') {
+        appState.runtimeGithubToken = sessionStorage.getItem(SESSION_TOKEN_KEY) || '';
+      } else {
+        appState.runtimeGithubToken = '';
+      }
+    }
+
+    /**
+     * =====================================================================
+     * GITHUB REST API HELPERS (UTF-8 SAFE BASE64 + GET/PUT CONTENTS)
+     * =====================================================================
+     */
+    function utf8ToBase64(str) {
+      const bytes = textEncoder.encode(str);
+      let binary = '';
+      for (let i = 0; i < bytes.byteLength; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary);
+    }
+
+    function base64ToUtf8(b64) {
+      const cleanB64 = b64.replace(/\s/g, '');
+      const binary = atob(cleanB64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return textDecoder.decode(bytes);
+    }
+
+    async function githubFetchFile({ owner, repo, branch, path, token }) {
+      const encodedPath = path.split('/').map(encodeURIComponent).join('/');
+      const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}?ref=${encodeURIComponent(branch)}`;
+      const headers = {
+        'Accept': 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28'
+      };
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+
+      const response = await fetch(url, { headers, cache: 'no-store' });
+      if (response.status === 404) {
+        return { exists: false, sha: null, content: null };
+      }
+      if (!response.ok) {
+        const errBody = await response.json().catch(() => ({}));
+        throw new Error(`GitHub API (${response.status}): ${errBody.message || response.statusText}`);
+      }
+
+      const json = await response.json();
+      const decodedText = base64ToUtf8(json.content);
+      return {
+        exists: true,
+        sha: json.sha,
+        content: decodedText
+      };
+    }
+
+    async function githubPutFile({ owner, repo, branch, path, token, contentString, sha, commitMessage }) {
+      if (!token) {
+        throw new Error('Bitte hinterlegen Sie einen GitHub Personal Access Token (PAT) zum Schreiben.');
+      }
+      const encodedPath = path.split('/').map(encodeURIComponent).join('/');
+      const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}`;
+      const body = {
+        message: commitMessage,
+        content: utf8ToBase64(contentString),
+        branch: branch
+      };
+      if (sha) {
+        body.sha = sha;
+      }
+
+      const response = await fetch(url, {
+        method: 'PUT',
+        headers: {
+          'Accept': 'application/vnd.github+json',
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+          'X-GitHub-Api-Version': '2022-11-28'
+        },
+        body: JSON.stringify(body)
+      });
+
+      if (!response.ok) {
+        const errBody = await response.json().catch(() => ({}));
+        throw new Error(`GitHub Push fehlgeschlagen (${response.status}): ${errBody.message || response.statusText}`);
+      }
+
+      const result = await response.json();
+      return {
+        commitSha: result.commit?.sha || '',
+        contentSha: result.content?.sha || ''
+      };
+    }
+
+    /**
+     * =====================================================================
+     * AUTHENTICATION & VAULT MANAGEMENT
+     * =====================================================================
+     */
+    function initAuthScreen() {
+      const existingRaw = localStorage.getItem(STORAGE_KEY);
+      const banner = document.getElementById('vault-status-banner');
+      if (existingRaw) {
+        try {
+          const parsed = JSON.parse(existingRaw);
+          const dateStr = parsed.updatedAt ? new Date(parsed.updatedAt).toLocaleString('de-CH') : 'Unbekannt';
+          banner.innerHTML = `
+            <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+            <div>
+              <div class="font-semibold text-slate-800">Lokaler verschlüsselter Tresor gefunden</div>
+              <div class="text-[11px] text-slate-500">Letzte Speicherung: ${dateStr}</div>
+            </div>
+          `;
+          setAuthMode('unlock');
+        } catch (e) {
+          setAuthMode('create');
+        }
+      } else {
+        banner.innerHTML = `
+          <svg class="w-4 h-4 text-indigo-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <div>
+            <div class="font-semibold text-slate-800">Noch kein lokaler Tresor vorhanden</div>
+            <div class="text-[11px] text-slate-500">Legen Sie einen neuen Tresor an oder laden Sie ihn direkt aus GitHub.</div>
+          </div>
+        `;
+        setAuthMode('create');
+      }
+    }
+
+    function setAuthMode(mode) {
+      appState.authMode = mode;
+      const tabUnlock = document.getElementById('tab-unlock');
+      const tabCreate = document.getElementById('tab-create');
+      const tabGithub = document.getElementById('tab-github');
+      const confirmGroup = document.getElementById('confirm-password-group');
+      const githubFields = document.getElementById('auth-github-fields');
+      const submitBtn = document.getElementById('auth-submit-btn');
+      const errorBox = document.getElementById('auth-error');
+      errorBox.classList.add('hidden');
+
+      [tabUnlock, tabCreate, tabGithub].forEach(t => {
+        t.className = 'py-2 px-2 rounded-lg transition text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1';
+      });
+      confirmGroup.classList.add('hidden');
+      githubFields.classList.add('hidden');
+
+      if (mode === 'unlock') {
+        tabUnlock.className = 'py-2 px-2 rounded-lg transition bg-white text-slate-900 shadow-xs font-semibold flex items-center justify-center gap-1';
+        submitBtn.querySelector('span').textContent = 'Tresor entsperren';
+      } else if (mode === 'create') {
+        tabCreate.className = 'py-2 px-2 rounded-lg transition bg-white text-slate-900 shadow-xs font-semibold flex items-center justify-center gap-1';
+        confirmGroup.classList.remove('hidden');
+        submitBtn.querySelector('span').textContent = 'Neuen Tresor erstellen';
+      } else if (mode === 'github') {
+        tabGithub.className = 'py-2 px-2 rounded-lg transition bg-white text-slate-900 shadow-xs font-semibold flex items-center justify-center gap-1';
+        githubFields.classList.remove('hidden');
+        submitBtn.querySelector('span').textContent = 'Aus GitHub laden & entsperren';
+      }
+    }
+
+    function togglePasswordVisibility(inputId) {
+      const inp = document.getElementById(inputId);
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    document.getElementById('auth-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const password = document.getElementById('master-password').value;
+      const errorBox = document.getElementById('auth-error');
+      const submitBtn = document.getElementById('auth-submit-btn');
+      errorBox.classList.add('hidden');
+
+      if (!password || password.length < 4) {
+        errorBox.textContent = 'Bitte geben Sie ein Passwort mit mindestens 4 Zeichen ein.';
+        errorBox.classList.remove('hidden');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.classList.add('opacity-75');
+
+      try {
+        if (appState.authMode === 'unlock') {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            throw new Error('Kein lokaler Tresor gefunden. Bitte wechseln Sie zu „Neu anlegen“ oder „Aus GitHub“.');
+          }
+          const envelope = JSON.parse(raw);
+          const { data, cryptoKey, salt } = await decryptPayload(envelope, password);
+          applyDecryptedDataToState(data, cryptoKey, salt);
+          unlockAppUI();
+          showToast('Tresor erfolgreich entschlüsselt.', 'success');
+
+        } else if (appState.authMode === 'github') {
+          const owner = document.getElementById('auth-gh-owner').value.trim();
+          const repo = document.getElementById('auth-gh-repo').value.trim();
+          const branch = document.getElementById('auth-gh-branch').value.trim() || 'main';
+          const path = document.getElementById('auth-gh-path').value.trim() || 'vault-data.enc.json';
+          const token = document.getElementById('auth-gh-token').value.trim();
+
+          if (!owner || !repo) {
+            throw new Error('Bitte geben Sie Owner und Repository an.');
+          }
+
+          const remote = await githubFetchFile({ owner, repo, branch, path, token });
+          if (!remote.exists) {
+            throw new Error(`Datei '${path}' wurde im Branch '${branch}' von ${owner}/${repo} nicht gefunden.`);
+          }
+
+          const envelope = JSON.parse(remote.content);
+          const { data, cryptoKey, salt } = await decryptPayload(envelope, password);
+
+          applyDecryptedDataToState(data, cryptoKey, salt, {
+            owner,
+            repo,
+            branch,
+            path,
+            token: token || (data.githubConfig?.encryptedVaultToken || ''),
+            lastSyncAt: new Date().toISOString(),
+            lastCommitSha: remote.sha
+          });
+
+          await saveVaultToLocalStorage();
+          unlockAppUI();
+          showToast(`Tresor aus ${owner}/${repo} geladen & entschlüsselt.`, 'success');
+
+        } else {
+          // Create new vault
+          const confirmPw = document.getElementById('master-password-confirm').value;
+          if (password !== confirmPw) {
+            throw new Error('Die beiden Passwörter stimmen nicht überein.');
+          }
+
+          const executeCreate = async () => {
+            const salt = crypto.getRandomValues(new Uint8Array(16));
+            const cryptoKey = await deriveKeyFromPassword(password, salt);
+            const useSamples = document.getElementById('include-sample-data').checked;
+
+            appState.cryptoKey = cryptoKey;
+            appState.salt = salt;
+            appState.tasks = useSamples ? getSampleTasks() : [];
+            appState.weeklyNormHours = 42;
+
+            await saveVaultToLocalStorage();
+            unlockAppUI();
+            showToast('Neuer verschlüsselter Arbeitsbereich erstellt.', 'success');
+          };
+
+          if (localStorage.getItem(STORAGE_KEY)) {
+            showConfirmModal(
+              'Bestehenden Tresor überschreiben?',
+              'Im Browser ist bereits ein verschlüsselter Tresor gespeichert. Wenn Sie einen neuen anlegen, werden die bisherigen lokalen Daten überschrieben.',
+              executeCreate
+            );
+          } else {
+            await executeCreate();
+          }
+        }
+      } catch (err) {
+        console.error(err);
+        errorBox.textContent = err.name === 'OperationError'
+          ? 'Falsches Master-Passwort oder beschädigte Tresor-Daten.'
+          : (err.message || 'Entschlüsselung fehlgeschlagen.');
+        errorBox.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('opacity-75');
+      }
+    });
+
+    function unlockAppUI() {
+      document.getElementById('master-password').value = '';
+      document.getElementById('master-password-confirm').value = '';
+      document.getElementById('auth-gh-token').value = '';
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      document.getElementById('app-shell').classList.add('flex');
+
+      document.getElementById('weekly-norm-select').value = String(appState.weeklyNormHours);
+      updateGithubIndicatorDot();
+      renderAll();
+    }
+
+    function lockVault() {
+      // Wipe sensitive state from RAM
+      appState.cryptoKey = null;
+      appState.salt = null;
+      appState.tasks = [];
+      appState.runtimeGithubToken = '';
+      appState.githubConfig.encryptedVaultToken = '';
+      appState.presentationMode = false;
+
+      // Reset UI
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('flex');
+      document.getElementById('auth-screen').classList.remove('hidden');
+      document.getElementById('presentation-banner').classList.add('hidden');
+      initAuthScreen();
+      showToast('Tresor gesperrt und Arbeitsspeicher bereinigt.', 'info');
+    }
+
+    /**
+     * =====================================================================
+     * GITHUB SYNC MODAL & PUSH / PULL WORKFLOWS
+     * =====================================================================
+     */
+    function updateGithubIndicatorDot() {
+      const dot = document.getElementById('gh-sync-dot');
+      if (!dot) return;
+      if (appState.githubConfig.lastSyncAt) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+      } else if (appState.runtimeGithubToken) {
+        dot.className = 'w-2 h-2 rounded-full bg-indigo-500';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+      }
+    }
+
+    function openGithubModal() {
+      if (appState.presentationMode) {
+        showToast('Im Chef-Modus sind Sync-Einstellungen ausgeblendet.', 'info');
+        return;
+      }
+      document.getElementById('gh-owner').value = appState.githubConfig.owner || 'ergendoeper';
+      document.getElementById('gh-repo').value = appState.githubConfig.repo || 'myWorkDashboard';
+      document.getElementById('gh-branch').value = appState.githubConfig.branch || 'main';
+      document.getElementById('gh-path').value = appState.githubConfig.path || 'vault-data.enc.json';
+      document.getElementById('gh-token').value = appState.runtimeGithubToken || '';
+      document.getElementById('gh-token-storage').value = appState.githubConfig.tokenStorage || 'vault';
+
+      updateGithubStatusUI();
+
+      const modal = document.getElementById('github-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeGithubModal() {
+      // Persist config changes on close
+      syncGithubConfigFromInputs();
+      saveVaultToLocalStorage();
+      updateGithubIndicatorDot();
+
+      const modal = document.getElementById('github-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function syncGithubConfigFromInputs() {
+      const owner = document.getElementById('gh-owner').value.trim() || 'ergendoeper';
+      const repo = document.getElementById('gh-repo').value.trim() || 'myWorkDashboard';
+      const branch = document.getElementById('gh-branch').value.trim() || 'main';
+      const path = document.getElementById('gh-path').value.trim() || 'vault-data.enc.json';
+      const token = document.getElementById('gh-token').value.trim();
+      const tokenStorage = document.getElementById('gh-token-storage').value;
+
+      appState.githubConfig.owner = owner;
+      appState.githubConfig.repo = repo;
+      appState.githubConfig.branch = branch;
+      appState.githubConfig.path = path;
+      appState.githubConfig.tokenStorage = tokenStorage;
+      appState.runtimeGithubToken = token;
+
+      if (tokenStorage === 'session') {
+        if (token) sessionStorage.setItem(SESSION_TOKEN_KEY, token);
+        else sessionStorage.removeItem(SESSION_TOKEN_KEY);
+      } else {
+        sessionStorage.removeItem(SESSION_TOKEN_KEY);
+      }
+    }
+
+    function updateGithubStatusUI(errorMessage = null) {
+      const box = document.getElementById('gh-status-box');
+      const title = document.getElementById('gh-status-title');
+      const detail = document.getElementById('gh-status-detail');
+      const shaBadge = document.getElementById('gh-sha-badge');
+
+      if (errorMessage) {
+        box.className = 'p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs flex items-center justify-between gap-3';
+        title.className = 'font-semibold text-rose-800';
+        title.textContent = 'Synchronisationsfehler';
+        detail.className = 'text-[11px] text-rose-700 mt-0.5';
+        detail.textContent = errorMessage;
+        shaBadge.classList.add('hidden');
+        return;
+      }
+
+      if (appState.githubConfig.lastSyncAt) {
+        box.className = 'p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs flex items-center justify-between gap-3';
+        title.className = 'font-semibold text-emerald-900';
+        title.textContent = `Verbunden mit ${appState.githubConfig.owner}/${appState.githubConfig.repo}`;
+        detail.className = 'text-[11px] text-emerald-700 mt-0.5';
+        detail.textContent = `Letzter Sync: ${new Date(appState.githubConfig.lastSyncAt).toLocaleString('de-CH')} (${appState.githubConfig.path})`;
+        if (appState.githubConfig.lastCommitSha) {
+          shaBadge.textContent = `SHA: ${appState.githubConfig.lastCommitSha.slice(0, 7)}`;
+          shaBadge.classList.remove('hidden');
+        }
+      } else {
+        box.className = 'p-3.5 rounded-xl bg-slate-100 border border-slate-200 text-xs flex items-center justify-between gap-3';
+        title.className = 'font-semibold text-slate-800';
+        title.textContent = 'Bereit für Synchronisation';
+        detail.className = 'text-[11px] text-slate-500 mt-0.5';
+        detail.textContent = `Ziel: ${appState.githubConfig.owner}/${appState.githubConfig.repo} (${appState.githubConfig.branch}/${appState.githubConfig.path})`;
+        shaBadge.classList.add('hidden');
+      }
+    }
+
+    async function pushVaultToGithub() {
+      syncGithubConfigFromInputs();
+      const { owner, repo, branch, path } = appState.githubConfig;
+      const token = appState.runtimeGithubToken;
+
+      const pushBtn = document.getElementById('btn-gh-push');
+      pushBtn.disabled = true;
+      pushBtn.classList.add('opacity-70');
+
+      try {
+        // 1. Check if remote file exists to obtain its current blob SHA
+        const remote = await githubFetchFile({ owner, repo, branch, path, token });
+
+        // 2. Encrypt current vault state (including token if tokenStorage === 'vault')
+        const envelope = await encryptPayload(buildPlaintextVaultObject(), appState.cryptoKey, appState.salt);
+        const contentString = JSON.stringify(envelope, null, 2);
+
+        // 3. Push via GitHub Contents API
+        const res = await githubPutFile({
+          owner,
+          repo,
+          branch,
+          path,
+          token,
+          contentString,
+          sha: remote.exists ? remote.sha : null,
+          commitMessage: `chore(vault): update encrypted workload vault (${new Date().toISOString().slice(0, 16)}Z)`
+        });
+
+        appState.githubConfig.lastSyncAt = new Date().toISOString();
+        appState.githubConfig.lastCommitSha = res.commitSha || res.contentSha;
+        await saveVaultToLocalStorage();
+        updateGithubStatusUI();
+        updateGithubIndicatorDot();
+        showToast(`Verschlüsselter Tresor erfolgreich in ${owner}/${repo} gepusht.`, 'success');
+      } catch (err) {
+        console.error(err);
+        updateGithubStatusUI(err.message);
+        showToast(err.message, 'error');
+      } finally {
+        pushBtn.disabled = false;
+        pushBtn.classList.remove('opacity-70');
+      }
+    }
+
+    async function pullVaultFromGithub() {
+      syncGithubConfigFromInputs();
+      const { owner, repo, branch, path } = appState.githubConfig;
+      const token = appState.runtimeGithubToken;
+
+      const pullBtn = document.getElementById('btn-gh-pull');
+      pullBtn.disabled = true;
+      pullBtn.classList.add('opacity-70');
+
+      try {
+        const remote = await githubFetchFile({ owner, repo, branch, path, token });
+        if (!remote.exists) {
+          throw new Error(`Keine Tresor-Datei (${path}) im Branch '${branch}' gefunden.`);
+        }
+
+        const envelope = JSON.parse(remote.content);
+        if (!envelope.ciphertext || !envelope.salt || !envelope.iv) {
+          throw new Error('Die Datei im Repository ist kein gültiges .enc.json Tresor-Format.');
+        }
+
+        // Try decrypting with the current in-memory key first
+        try {
+          const salt = base64ToBuffer(envelope.salt);
+          const iv = base64ToBuffer(envelope.iv);
+          const ciphertext = base64ToBuffer(envelope.ciphertext);
+          const decryptedBuffer = await crypto.subtle.decrypt(
+            { name: 'AES-GCM', iv: iv },
+            appState.cryptoKey,
+            ciphertext
+          );
+          const data = JSON.parse(textDecoder.decode(decryptedBuffer));
+
+          applyDecryptedDataToState(data, appState.cryptoKey, salt, {
+            owner,
+            repo,
+            branch,
+            path,
+            token: token || (data.githubConfig?.encryptedVaultToken || ''),
+            lastSyncAt: new Date().toISOString(),
+            lastCommitSha: remote.sha
+          });
+
+          await saveVaultToLocalStorage();
+          document.getElementById('weekly-norm-select').value = String(appState.weeklyNormHours);
+          updateGithubStatusUI();
+          updateGithubIndicatorDot();
+          renderAll();
+          showToast('Aktueller Stand erfolgreich aus GitHub geladen.', 'success');
+        } catch (cryptoErr) {
+          // Salt or master password differs -> store locally and lock to prompt for the remote file's master password
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(envelope));
+          closeGithubModal();
+          lockVault();
+          showToast('Remote-Tresor geladen. Bitte mit dem zugehörigen Master-Passwort entsperren.', 'info');
+        }
+      } catch (err) {
+        console.error(err);
+        updateGithubStatusUI(err.message);
+        showToast(err.message, 'error');
+      } finally {
+        pullBtn.disabled = false;
+        pullBtn.classList.remove('opacity-70');
+      }
+    }
+
+    /**
+     * LOCAL FILE EXPORT & IMPORT (.enc.json)
+     */
+    async function exportEncryptedFile() {
+      if (!appState.cryptoKey || !appState.salt) return;
+      const envelope = await encryptPayload(buildPlaintextVaultObject(), appState.cryptoKey, appState.salt);
+      const blob = new Blob([JSON.stringify(envelope, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateStamp = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `vault-data_${dateStamp}.enc.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Verschlüsselte Backup-Datei heruntergeladen.', 'success');
+    }
+
+    function handleEncryptedFileImport(event, isFromAuthScreen) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed.ciphertext || !parsed.salt || !parsed.iv) {
+            throw new Error('Ungültiges Dateiformat. Bitte wählen Sie eine .enc.json Backup-Datei.');
+          }
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+          if (!isFromAuthScreen) {
+            lockVault();
+          } else {
+            initAuthScreen();
+          }
+          showToast('Verschlüsselte Datei geladen. Bitte mit Ihrem Master-Passwort entsperren.', 'info');
+        } catch (err) {
+          showToast(err.message || 'Datei konnte nicht gelesen werden.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    /**
+     * =====================================================================
+     * EFFORT NORMALIZATION & FORMATTING HELPERS
+     * =====================================================================
+     */
+    function getMonthlyNormHours() {
+      return appState.weeklyNormHours * WEEKS_PER_MONTH;
+    }
+
+    function getMonthlyHours(task) {
+      const val = parseFloat(task.effortValue) || 0;
+      if (task.effortPeriod === 'Woche') return val * WEEKS_PER_MONTH;
+      if (task.effortPeriod === 'Quartal') return val / 3;
+      return val; // 'Monat'
+    }
+
+    function formatNormalizedEffort(monthlyHours, unit = appState.displayUnit) {
+      if (unit === 'week') {
+        const weekly = monthlyHours / WEEKS_PER_MONTH;
+        return `${weekly.toFixed(1)} Std./Wo.`;
+      }
+      if (unit === 'fte') {
+        const pct = (monthlyHours / getMonthlyNormHours()) * 100;
+        return `${pct.toFixed(0)} % Pensum`;
+      }
+      return `${monthlyHours.toFixed(1)} Std./Mon.`;
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    /**
+     * =====================================================================
+     * NAVIGATION, UNIT & PRESENTATION MODE
+     * =====================================================================
+     */
+    function switchView(viewName) {
+      appState.activeView = viewName;
+      ['dashboard', 'mindmap', 'eisenhower', 'kanban'].forEach(v => {
+        const section = document.getElementById(`view-${v}`);
+        const navBtn = document.getElementById(`nav-${v}`);
+        if (v === viewName) {
+          section.classList.remove('hidden');
+          navBtn.classList.add('border-indigo-600', 'text-indigo-600');
+          navBtn.classList.remove('border-transparent', 'text-slate-500');
+        } else {
+          section.classList.add('hidden');
+          navBtn.classList.remove('border-indigo-600', 'text-indigo-600');
+          navBtn.classList.add('border-transparent', 'text-slate-500');
+        }
+      });
+
+      if (viewName === 'mindmap') {
+        requestAnimationFrame(() => drawMindmapLines());
+      }
+    }
+
+    function changeDisplayUnit(unit) {
+      appState.displayUnit = unit;
+      renderAll();
+    }
+
+    async function changeWeeklyNorm(hoursStr) {
+      appState.weeklyNormHours = parseInt(hoursStr, 10) || 42;
+      await saveVaultToLocalStorage();
+      renderAll();
+    }
+
+    function togglePresentationMode() {
+      appState.presentationMode = !appState.presentationMode;
+      const banner = document.getElementById('presentation-banner');
+      const btn = document.getElementById('btn-presentation-mode');
+      const label = document.getElementById('presentation-label');
+      const editControls = document.querySelectorAll('.edit-control');
+
+      if (appState.presentationMode) {
+        banner.classList.remove('hidden');
+        btn.classList.add('bg-indigo-600', 'text-white', 'border-indigo-600');
+        btn.classList.remove('bg-white', 'text-slate-700', 'border-slate-300');
+        label.textContent = 'Chef-Modus: AN';
+        editControls.forEach(el => el.classList.add('hidden'));
+      } else {
+        banner.classList.add('hidden');
+        btn.classList.remove('bg-indigo-600', 'text-white', 'border-indigo-600');
+        btn.classList.add('bg-white', 'text-slate-700', 'border-slate-300');
+        label.textContent = 'Chef-Modus';
+        editControls.forEach(el => el.classList.remove('hidden'));
+      }
+      if (appState.activeView === 'mindmap') {
+        requestAnimationFrame(() => drawMindmapLines());
+      }
+    }
+
+    /**
+     * =====================================================================
+     * MASTER RENDER DISPATCHER
+     * =====================================================================
+     */
+    function renderAll() {
+      const singleTasksCount = appState.tasks.filter(t => t.type === 'project').length;
+      document.getElementById('kanban-count-badge').textContent = singleTasksCount;
+
+      renderDashboard();
+      renderMindmap();
+      renderEisenhower();
+      renderKanban();
+
+      if (appState.presentationMode) {
+        document.querySelectorAll('.edit-control').forEach(el => el.classList.add('hidden'));
+      }
+    }
+
+    /**
+     * =====================================================================
+     * VIEW 1 RENDERER: MANAGEMENT-DASHBOARD (CHEF-VIEW)
+     * =====================================================================
+     */
+    function renderDashboard() {
+      const tasks = appState.tasks;
+      const monthlyNorm = getMonthlyNormHours();
+
+      let totalMonthly = 0;
+      let byOrigin = { core: 0, itssv_gap: 0, org_gap: 0 };
+      let byEisenhower = { do: 0, schedule: 0, delegate: 0, eliminate: 0 };
+
+      tasks.forEach(t => {
+        const m = getMonthlyHours(t);
+        totalMonthly += m;
+        byOrigin[t.origin] = (byOrigin[t.origin] || 0) + m;
+        byEisenhower[t.eisenhower] = (byEisenhower[t.eisenhower] || 0) + m;
+      });
+
+      const gapTotal = byOrigin.itssv_gap + byOrigin.org_gap;
+      const corePct = totalMonthly > 0 ? Math.round((byOrigin.core / totalMonthly) * 100) : 0;
+      const gapPct = totalMonthly > 0 ? Math.round((gapTotal / totalMonthly) * 100) : 0;
+      const fteLoadPct = Math.round((totalMonthly / monthlyNorm) * 100);
+
+      const activeProjectsCount = tasks.filter(t => t.type === 'project' && (t.kanbanStatus === 'in_progress' || t.kanbanStatus === 'blocked')).length;
+      const blockedProjectsCount = tasks.filter(t => t.type === 'project' && t.kanbanStatus === 'blocked').length;
+
+      // 1. 4 KPI Cards
+      const kpiContainer = document.getElementById('dashboard-kpis');
+      kpiContainer.innerHTML = `
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-2xs">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>Gesamter Soll-Aufwand</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${fteLoadPct > 105 ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-700'}">
+              ${fteLoadPct}% von ${appState.weeklyNormHours}h
+            </span>
+          </div>
+          <div class="text-2xl font-bold text-slate-900 mt-2">${formatNormalizedEffort(totalMonthly)}</div>
+          <div class="text-[11px] text-slate-400 mt-1">${totalMonthly.toFixed(1)} Std./Monat (${tasks.length} Aufgaben)</div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-2xs border-l-4 border-l-amber-500">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>Kompensationsarbeit (Lücken)</span>
+            <span class="text-amber-700 font-bold">${gapPct}%</span>
+          </div>
+          <div class="text-2xl font-bold text-slate-900 mt-2">${formatNormalizedEffort(gapTotal)}</div>
+          <div class="text-[11px] text-slate-500 mt-1">ITSSV-Vakanzen (${formatNormalizedEffort(byOrigin.itssv_gap)}) + Orga (${formatNormalizedEffort(byOrigin.org_gap)})</div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-2xs border-l-4 border-l-indigo-600">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>Strategische Führung</span>
+            <span class="text-indigo-700 font-bold">${totalMonthly > 0 ? Math.round((byEisenhower.schedule / totalMonthly) * 100) : 0}%</span>
+          </div>
+          <div class="text-2xl font-bold text-slate-900 mt-2">${formatNormalizedEffort(byEisenhower.schedule)}</div>
+          <div class="text-[11px] text-slate-500 mt-1">Quadrant: Wichtig &amp; Nicht dringend</div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-2xs border-l-4 border-l-emerald-500">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>Einzelaufgaben (Kanban)</span>
+            ${blockedProjectsCount > 0 ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800">${blockedProjectsCount} blockiert</span>` : `<span class="text-emerald-700 font-semibold">Aktiv</span>`}
+          </div>
+          <div class="text-2xl font-bold text-slate-900 mt-2">${activeProjectsCount} Aktiv</div>
+          <div class="text-[11px] text-slate-500 mt-1">In Arbeit oder wartend auf Entscheide</div>
+        </div>
+      `;
+
+      // 2. Executive Argumentation Summary Box
+      const insightBox = document.getElementById('executive-insight-box');
+      if (totalMonthly === 0) {
+        insightBox.innerHTML = `<div class="text-xs text-slate-500">Erfassen Sie Aufgaben, um die Management-Auswertung zu generieren.</div>`;
+      } else {
+        insightBox.innerHTML = `
+          <div class="flex items-start gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 mt-0.5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            </div>
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-600">Argumentationshilfe / Management Summary für 1:1</h3>
+              <p class="text-sm text-slate-700 mt-1 leading-relaxed">
+                Aktuell fliessen <strong>${gapPct}% meiner Gesamtkapazität (${formatNormalizedEffort(gapTotal)})</strong> in die Kompensation unbesetzter Rollen: 
+                <strong>${formatNormalizedEffort(byOrigin.itssv_gap)}</strong> für offene Stellen in ITSSV sowie <strong>${formatNormalizedEffort(byOrigin.org_gap)}</strong> für Organisationslücken (z. B. fehlender SSV-Architekt bei ITOFF). 
+                Für meine reguläre ITSSV-Führungsarbeit verbleiben <strong>${corePct}% (${formatNormalizedEffort(byOrigin.core)})</strong>.
+              </p>
+            </div>
+          </div>
+          <div class="shrink-0 flex items-center gap-2 bg-slate-50 px-4 py-2.5 rounded-xl border border-slate-200">
+            <div class="text-right">
+              <div class="text-[11px] text-slate-500">Auslastung (${appState.weeklyNormHours}h)</div>
+              <div class="text-base font-bold ${fteLoadPct > 105 ? 'text-rose-600' : 'text-slate-900'}">${fteLoadPct}% FTE</div>
+            </div>
+          </div>
+        `;
+      }
+
+      // 3. SVG Donut Chart for Origin Distribution
+      const originContainer = document.getElementById('origin-chart-container');
+      const radius = 54;
+      const circumference = 2 * Math.PI * radius;
+      let offsetAccum = 0;
+
+      const segments = ['core', 'itssv_gap', 'org_gap'].map(key => {
+        const val = byOrigin[key];
+        const pct = totalMonthly > 0 ? val / totalMonthly : 0;
+        const dashArray = `${pct * circumference} ${circumference}`;
+        const dashOffset = -offsetAccum;
+        offsetAccum += pct * circumference;
+        return `<circle cx="70" cy="70" r="${radius}" fill="transparent" stroke="${ORIGINS[key].colorHex}" stroke-width="18" stroke-dasharray="${dashArray}" stroke-dashoffset="${dashOffset}" class="transition-all duration-500" />`;
+      }).join('');
+
+      originContainer.innerHTML = `
+        <div class="relative w-36 h-36 shrink-0 flex items-center justify-center">
+          <svg class="w-36 h-36 -rotate-90" viewBox="0 0 140 140">
+            <circle cx="70" cy="70" r="${radius}" fill="transparent" stroke="#f1f5f9" stroke-width="18" />
+            ${segments}
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+            <span class="text-[11px] text-slate-400 font-medium">Lücken-Anteil</span>
+            <span class="text-lg font-bold text-slate-900">${gapPct}%</span>
+          </div>
+        </div>
+        <div class="flex-1 w-full space-y-3">
+          ${['core', 'itssv_gap', 'org_gap'].map(key => {
+            const orig = ORIGINS[key];
+            const val = byOrigin[key];
+            const pct = totalMonthly > 0 ? Math.round((val / totalMonthly) * 100) : 0;
+            return `
+              <div class="flex items-center justify-between text-xs">
+                <div class="flex items-center gap-2">
+                  <span class="w-3 h-3 rounded-xs shrink-0" style="background:${orig.colorHex}"></span>
+                  <span class="font-medium text-slate-700">${orig.label}</span>
+                </div>
+                <div class="text-right font-semibold text-slate-900 whitespace-nowrap ml-2">
+                  ${formatNormalizedEffort(val)} <span class="text-slate-400 font-normal">(${pct}%)</span>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      document.getElementById('fte-baseline-label').textContent = `Richtwert 100% FTE: ${monthlyNorm.toFixed(1)} Std./Monat (${appState.weeklyNormHours}h/Woche)`;
+      document.getElementById('total-tasks-summary').textContent = `${tasks.length} Aufgaben erfasst`;
+
+      // 4. Horizontal Bars for Eisenhower Quadrants
+      const eisContainer = document.getElementById('eisenhower-bars-container');
+      eisContainer.innerHTML = ['do', 'schedule', 'delegate', 'eliminate'].map(key => {
+        const q = EISENHOWER[key];
+        const val = byEisenhower[key];
+        const pct = totalMonthly > 0 ? Math.round((val / totalMonthly) * 100) : 0;
+        return `
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span class="font-semibold text-slate-700 flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full ${q.dotClass}"></span>
+                ${q.label}
+              </span>
+              <span class="font-semibold text-slate-900">${formatNormalizedEffort(val)} <span class="text-slate-400 font-normal">(${pct}%)</span></span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-500" style="width: ${pct}%; background-color: ${q.colorHex}"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 5. Structured Summary Table
+      const filterOrigin = document.getElementById('table-filter-origin').value;
+      const filteredTasks = filterOrigin === 'ALL' ? tasks : tasks.filter(t => t.origin === filterOrigin);
+      const tbody = document.getElementById('dashboard-table-body');
+
+      if (filteredTasks.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Keine Aufgaben in dieser Kategorie vorhanden.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filteredTasks.map(t => {
+        const orig = ORIGINS[t.origin] || ORIGINS.core;
+        const eis = EISENHOWER[t.eisenhower] || EISENHOWER.schedule;
+        const monthly = getMonthlyHours(t);
+        const typeLabel = t.type === 'recurring'
+          ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] bg-slate-100 text-slate-600">Daueraufgabe</span>`
+          : `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] bg-indigo-50 text-indigo-700 font-medium">Kanban: ${KANBAN_COLS[t.kanbanStatus]?.label || 'Backlog'}</span>`;
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3.5 px-6">
+              <div class="font-semibold text-slate-900">${escapeHtml(t.title)}</div>
+              ${t.description ? `<div class="text-[11px] text-slate-500 line-clamp-1 mt-0.5">${escapeHtml(t.description)}</div>` : ''}
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${orig.badgeBg}">
+                ${orig.shortLabel}
+              </span>
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700">
+                <span class="w-2 h-2 rounded-full ${eis.dotClass}"></span>
+                ${eis.label}
+              </span>
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap">${typeLabel}</td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap text-slate-500">
+              ${t.effortValue} ${PERIOD_LABELS[t.effortPeriod] || t.effortPeriod}
+            </td>
+            <td class="py-3.5 px-6 text-right whitespace-nowrap font-bold text-slate-900">
+              ${formatNormalizedEffort(monthly)}
+            </td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap edit-control">
+              <button onclick="openTaskModal('${t.id}')" class="text-indigo-600 hover:text-indigo-900 font-semibold px-2 py-1 rounded hover:bg-indigo-50 transition">Bearbeiten</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    /**
+     * =====================================================================
+     * VIEW 2 RENDERER: DYNAMISCHE MINDMAP (NODES + BEZIER SVG CONNECTIONS)
+     * =====================================================================
+     */
+    function renderMindmap() {
+      const eisFilter = document.getElementById('mm-filter-eisenhower')?.value || 'ALL';
+      const typeFilter = document.getElementById('mm-filter-type')?.value || 'ALL';
+
+      const visibleTasks = appState.tasks.filter(t => {
+        if (eisFilter !== 'ALL' && t.eisenhower !== eisFilter) return false;
+        if (typeFilter !== 'ALL' && t.type !== typeFilter) return false;
+        return true;
+      });
+
+      const totalMonthly = visibleTasks.reduce((acc, t) => acc + getMonthlyHours(t), 0);
+      document.getElementById('mm-root-total').textContent = formatNormalizedEffort(totalMonthly);
+
+      const branchesContainer = document.getElementById('mm-branches-container');
+      branchesContainer.innerHTML = ['core', 'itssv_gap', 'org_gap'].map(originKey => {
+        const orig = ORIGINS[originKey];
+        const branchTasks = visibleTasks.filter(t => t.origin === originKey);
+        const branchMonthly = branchTasks.reduce((acc, t) => acc + getMonthlyHours(t), 0);
+        const branchPct = totalMonthly > 0 ? Math.round((branchMonthly / totalMonthly) * 100) : 0;
+
+        const leavesHtml = branchTasks.length === 0
+          ? `<div class="text-xs text-slate-400 italic py-2 px-3 bg-slate-50 rounded-xl border border-dashed border-slate-200">Keine Aufgaben in dieser Ansicht</div>`
+          : branchTasks.map(t => {
+              const eis = EISENHOWER[t.eisenhower] || EISENHOWER.schedule;
+              const m = getMonthlyHours(t);
+              return `
+                <div data-leaf-for="${originKey}" onclick="openTaskModal('${t.id}')"
+                  class="mm-leaf-node cursor-pointer group bg-white hover:bg-slate-50 border border-slate-200 hover:border-indigo-400 rounded-xl p-3 shadow-2xs transition flex items-center justify-between gap-3">
+                  <div class="flex items-start gap-2.5 min-w-0">
+                    <span class="w-2.5 h-2.5 rounded-full ${eis.dotClass} shrink-0 mt-1" title="${eis.label}"></span>
+                    <div class="min-w-0">
+                      <div class="text-xs font-semibold text-slate-800 group-hover:text-indigo-700 truncate">${escapeHtml(t.title)}</div>
+                      <div class="flex flex-wrap items-center gap-1.5 mt-0.5 text-[10px] text-slate-500">
+                        <span>${eis.label}</span>
+                        <span>•</span>
+                        <span>${t.type === 'recurring' ? 'Daueraufgabe' : `Kanban: ${KANBAN_COLS[t.kanbanStatus]?.label || 'Backlog'}`}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="shrink-0 text-right">
+                    <span class="inline-block px-2 py-0.5 rounded-lg bg-slate-100 text-slate-800 text-[11px] font-bold">
+                      ${formatNormalizedEffort(m)}
+                    </span>
+                  </div>
+                </div>
+              `;
+            }).join('');
+
+        return `
+          <div class="grid grid-cols-12 gap-8 items-center">
+            <!-- Branch Node (Col 1-5) -->
+            <div class="col-span-5">
+              <div id="mm-branch-${originKey}" class="bg-white rounded-2xl p-4 border-2 ${orig.borderClass} shadow-xs relative">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border ${orig.badgeBg}">
+                    ${orig.shortLabel}
+                  </span>
+                  <span class="text-xs font-bold text-slate-900">${branchPct}%</span>
+                </div>
+                <div class="text-xs font-bold text-slate-900 mt-1.5">${orig.label}</div>
+                <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between">
+                  <span class="text-xs font-bold" style="color:${orig.colorHex}">${formatNormalizedEffort(branchMonthly)}</span>
+                  <button onclick="openTaskModal(null, { origin: '${originKey}' })" class="edit-control text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-2 py-0.5 rounded-lg transition">
+                    + Hinzufügen
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Leaf Task Nodes (Col 6-12) -->
+            <div class="col-span-7 space-y-2.5">
+              ${leavesHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (appState.activeView === 'mindmap') {
+        requestAnimationFrame(() => drawMindmapLines());
+      }
+    }
+
+    function drawMindmapLines() {
+      const canvas = document.getElementById('mindmap-canvas');
+      const svg = document.getElementById('mindmap-svg-lines');
+      const rootEl = document.getElementById('mm-root-node');
+      if (!canvas || !svg || !rootEl) return;
+
+      const canvasRect = canvas.getBoundingClientRect();
+      if (canvasRect.width === 0) return;
+
+      svg.setAttribute('width', canvasRect.width);
+      svg.setAttribute('height', canvasRect.height);
+
+      const rootRect = rootEl.getBoundingClientRect();
+      const startX = rootRect.right - canvasRect.left;
+      const startY = rootRect.top + rootRect.height / 2 - canvasRect.top;
+
+      let paths = '';
+
+      ['core', 'itssv_gap', 'org_gap'].forEach(originKey => {
+        const branchEl = document.getElementById(`mm-branch-${originKey}`);
+        if (!branchEl) return;
+
+        const bRect = branchEl.getBoundingClientRect();
+        const bLeftX = bRect.left - canvasRect.left;
+        const bCenterY = bRect.top + bRect.height / 2 - canvasRect.top;
+        const bRightX = bRect.right - canvasRect.left;
+
+        // Curve from Root to Branch
+        const cp1X = startX + (bLeftX - startX) * 0.5;
+        paths += `<path d="M ${startX} ${startY} C ${cp1X} ${startY}, ${cp1X} ${bCenterY}, ${bLeftX} ${bCenterY}" fill="none" stroke="${ORIGINS[originKey].colorHex}" stroke-width="2.5" stroke-opacity="0.75" />`;
+
+        // Curves from Branch to each Leaf Node
+        const leafEls = document.querySelectorAll(`[data-leaf-for="${originKey}"]`);
+        leafEls.forEach(leafEl => {
+          const lRect = leafEl.getBoundingClientRect();
+          const lLeftX = lRect.left - canvasRect.left;
+          const lCenterY = lRect.top + lRect.height / 2 - canvasRect.top;
+          const lCpX = bRightX + (lLeftX - bRightX) * 0.5;
+
+          paths += `<path d="M ${bRightX} ${bCenterY} C ${lCpX} ${bCenterY}, ${lCpX} ${lCenterY}, ${lLeftX} ${lCenterY}" fill="none" stroke="#cbd5e1" stroke-width="1.75" />`;
+        });
+      });
+
+      svg.innerHTML = paths;
+    }
+
+    window.addEventListener('resize', () => {
+      if (appState.activeView === 'mindmap') drawMindmapLines();
+    });
+
+    /**
+     * =====================================================================
+     * VIEW 3 RENDERER: EISENHOWER-MATRIX (2x2 + DRAG & DROP)
+     * =====================================================================
+     */
+    function renderEisenhower() {
+      const grid = document.getElementById('eisenhower-grid');
+      const order = ['do', 'schedule', 'delegate', 'eliminate'];
+
+      grid.innerHTML = order.map(qKey => {
+        const q = EISENHOWER[qKey];
+        const qTasks = appState.tasks.filter(t => t.eisenhower === qKey);
+        const qMonthly = qTasks.reduce((acc, t) => acc + getMonthlyHours(t), 0);
+
+        const cardsHtml = qTasks.length === 0
+          ? `<div class="py-10 text-center text-xs text-slate-400 border-2 border-dashed border-slate-200 rounded-xl">Aufgaben hierher ziehen</div>`
+          : qTasks.map(t => {
+              const orig = ORIGINS[t.origin] || ORIGINS.core;
+              const m = getMonthlyHours(t);
+              return `
+                <div draggable="true" ondragstart="handleDragStart(event, '${t.id}')" ondragend="handleDragEnd(event)"
+                  onclick="openTaskModal('${t.id}')"
+                  class="cursor-grab active:cursor-grabbing bg-white hover:border-indigo-400 p-3.5 rounded-xl border border-slate-200 shadow-2xs transition group">
+                  <div class="flex items-start justify-between gap-2">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold border ${orig.badgeBg}">
+                      ${orig.shortLabel}
+                    </span>
+                    <span class="text-xs font-bold text-slate-800">${formatNormalizedEffort(m)}</span>
+                  </div>
+                  <div class="text-xs font-bold text-slate-900 mt-2 group-hover:text-indigo-700">${escapeHtml(t.title)}</div>
+                  ${t.description ? `<p class="text-[11px] text-slate-500 mt-1 line-clamp-2">${escapeHtml(t.description)}</p>` : ''}
+                </div>
+              `;
+            }).join('');
+
+        return `
+          <div ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDropEisenhower(event, '${qKey}')"
+            class="bg-white rounded-2xl border border-slate-200 shadow-2xs flex flex-col min-h-[290px] transition">
+            <div class="px-5 py-3.5 border-b rounded-t-2xl flex items-center justify-between ${q.headerBg}">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full ${q.dotClass}"></span>
+                  <h3 class="text-xs font-bold">${q.label}</h3>
+                </div>
+                <p class="text-[11px] opacity-80 mt-0.5">${q.subtitle}</p>
+              </div>
+              <div class="text-right">
+                <span class="inline-block px-2.5 py-1 rounded-lg text-xs font-bold ${q.badgeBg}">
+                  ${formatNormalizedEffort(qMonthly)}
+                </span>
+              </div>
+            </div>
+            <div class="p-4 space-y-2.5 flex-1 bg-slate-50/40 rounded-b-2xl">
+              ${cardsHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /**
+     * =====================================================================
+     * VIEW 4 RENDERER: KANBAN-BOARD (SINGLE TASKS + OPTIONAL TOGGLE)
+     * =====================================================================
+     */
+    function renderKanban() {
+      const board = document.getElementById('kanban-board');
+      const showRecurring = document.getElementById('kanban-show-recurring')?.checked || false;
+
+      const displayedTasks = showRecurring
+        ? appState.tasks
+        : appState.tasks.filter(t => t.type === 'project');
+
+      const recurringCount = appState.tasks.filter(t => t.type === 'recurring').length;
+
+      document.getElementById('recurring-hidden-notice').textContent = showRecurring
+        ? `Alle Aufgaben inkl. ${recurringCount} Daueraufgabe${recurringCount === 1 ? '' : 'n'} angezeigt`
+        : `${recurringCount} Daueraufgabe${recurringCount === 1 ? '' : 'n'} ausgeblendet (anzeigen)`;
+
+      const colsOrder = ['backlog', 'in_progress', 'blocked', 'done'];
+
+      board.innerHTML = colsOrder.map(colKey => {
+        const col = KANBAN_COLS[colKey];
+        const colTasks = displayedTasks.filter(t => (t.kanbanStatus || 'backlog') === colKey);
+        const colMonthly = colTasks.reduce((acc, t) => acc + getMonthlyHours(t), 0);
+
+        const cardsHtml = colTasks.length === 0
+          ? `<div class="py-12 text-center text-xs text-slate-400 border-2 border-dashed border-slate-200 rounded-xl">Leer</div>`
+          : colTasks.map(t => {
+              const orig = ORIGINS[t.origin] || ORIGINS.core;
+              const eis = EISENHOWER[t.eisenhower] || EISENHOWER.schedule;
+              const m = getMonthlyHours(t);
+              return `
+                <div draggable="true" ondragstart="handleDragStart(event, '${t.id}')" ondragend="handleDragEnd(event)"
+                  onclick="openTaskModal('${t.id}')"
+                  class="cursor-grab active:cursor-grabbing bg-white hover:border-indigo-400 p-3.5 rounded-xl border border-slate-200 shadow-2xs transition space-y-2">
+                  <div class="flex items-center justify-between gap-1.5">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold border ${orig.badgeBg}">
+                      ${orig.shortLabel}
+                    </span>
+                    <span class="inline-flex items-center gap-1 text-[10px] font-medium text-slate-500" title="${eis.label}">
+                      <span class="w-2 h-2 rounded-full ${eis.dotClass}"></span>
+                      ${eis.label.split('&')[0]}
+                    </span>
+                  </div>
+                  <div class="text-xs font-bold text-slate-900 leading-snug">${escapeHtml(t.title)}</div>
+                  ${t.description ? `<p class="text-[11px] text-slate-500 line-clamp-2">${escapeHtml(t.description)}</p>` : ''}
+                  <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
+                    <span class="text-slate-400">${t.type === 'recurring' ? 'Daueraufgabe' : `${t.effortValue} ${PERIOD_LABELS[t.effortPeriod]}`}</span>
+                    <span class="font-bold text-slate-800">${formatNormalizedEffort(m)}</span>
+                  </div>
+                </div>
+              `;
+            }).join('');
+
+        return `
+          <div ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDropKanban(event, '${colKey}')"
+            class="bg-white rounded-2xl border border-slate-200 shadow-2xs flex flex-col min-h-[420px] transition">
+            <div class="px-4 py-3 border-b border-slate-200 rounded-t-2xl flex items-center justify-between ${col.headerBg}">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full ${col.dot}"></span>
+                <h3 class="text-xs font-bold text-slate-800">${col.label}</h3>
+                <span class="px-1.5 py-0.2 rounded-full text-[10px] font-semibold bg-white text-slate-600 border border-slate-200">${colTasks.length}</span>
+              </div>
+              <span class="text-[11px] font-semibold text-slate-600">${formatNormalizedEffort(colMonthly)}</span>
+            </div>
+            <div class="p-3 space-y-2.5 flex-1 bg-slate-50/40 rounded-b-2xl">
+              ${cardsHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /**
+     * =====================================================================
+     * DRAG & DROP HANDLERS (EISENHOWER & KANBAN)
+     * =====================================================================
+     */
+    let draggedTaskId = null;
+
+    function handleDragStart(event, taskId) {
+      draggedTaskId = taskId;
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/plain', taskId);
+      setTimeout(() => event.target.classList.add('dragging'), 0);
+    }
+
+    function handleDragEnd(event) {
+      event.target.classList.remove('dragging');
+      document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+    }
+
+    function handleDragOver(event) {
+      event.preventDefault();
+      event.dataTransfer.dropEffect = 'move';
+      event.currentTarget.classList.add('drag-over');
+    }
+
+    function handleDragLeave(event) {
+      event.currentTarget.classList.remove('drag-over');
+    }
+
+    async function handleDropEisenhower(event, targetQuadrant) {
+      event.preventDefault();
+      event.currentTarget.classList.remove('drag-over');
+      const id = event.dataTransfer.getData('text/plain') || draggedTaskId;
+      const task = appState.tasks.find(t => t.id === id);
+      if (task && task.eisenhower !== targetQuadrant) {
+        task.eisenhower = targetQuadrant;
+        await saveVaultToLocalStorage();
+        renderAll();
+        showToast(`Priorität geändert auf „${EISENHOWER[targetQuadrant].label}“.`, 'success');
+      }
+    }
+
+    async function handleDropKanban(event, targetCol) {
+      event.preventDefault();
+      event.currentTarget.classList.remove('drag-over');
+      const id = event.dataTransfer.getData('text/plain') || draggedTaskId;
+      const task = appState.tasks.find(t => t.id === id);
+      if (task && task.kanbanStatus !== targetCol) {
+        task.kanbanStatus = targetCol;
+        await saveVaultToLocalStorage();
+        renderAll();
+        showToast(`Status aktualisiert: ${KANBAN_COLS[targetCol].label}`, 'success');
+      }
+    }
+
+    /**
+     * =====================================================================
+     * TASK MODAL (CREATE / EDIT / DELETE)
+     * =====================================================================
+     */
+    function openTaskModal(taskId = null, defaults = {}) {
+      if (appState.presentationMode) {
+        showToast('Im Chef-Modus ist die Bearbeitung deaktiviert.', 'info');
+        return;
+      }
+
+      const modal = document.getElementById('task-modal');
+      const titleEl = document.getElementById('task-modal-title');
+      const deleteBtn = document.getElementById('btn-delete-task');
+
+      if (taskId) {
+        const t = appState.tasks.find(item => item.id === taskId);
+        if (!t) return;
+        titleEl.textContent = 'Aufgabe bearbeiten';
+        document.getElementById('task-id').value = t.id;
+        document.getElementById('task-title').value = t.title;
+        document.getElementById('task-desc').value = t.description || '';
+        document.getElementById('task-origin').value = t.origin;
+        document.getElementById('task-eisenhower').value = t.eisenhower;
+        document.getElementById('task-effort-val').value = t.effortValue;
+        document.getElementById('task-effort-period').value = t.effortPeriod;
+        document.getElementById('task-type').value = t.type;
+        document.getElementById('task-kanban-status').value = t.kanbanStatus || 'backlog';
+        deleteBtn.classList.remove('hidden');
+      } else {
+        titleEl.textContent = 'Neue Aufgabe erfassen';
+        document.getElementById('task-id').value = '';
+        document.getElementById('task-title').value = '';
+        document.getElementById('task-desc').value = '';
+        document.getElementById('task-origin').value = defaults.origin || 'core';
+        document.getElementById('task-eisenhower').value = defaults.eisenhower || 'schedule';
+        document.getElementById('task-effort-val').value = 4;
+        document.getElementById('task-effort-period').value = 'Woche';
+        document.getElementById('task-type').value = defaults.type || 'recurring';
+        document.getElementById('task-kanban-status').value = 'backlog';
+        deleteBtn.classList.add('hidden');
+      }
+
+      toggleKanbanStatusVisibility();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('task-title').focus();
+    }
+
+    function closeTaskModal() {
+      const modal = document.getElementById('task-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function toggleKanbanStatusVisibility() {
+      const type = document.getElementById('task-type').value;
+      const statusField = document.getElementById('kanban-status-field');
+      if (type === 'project') {
+        statusField.classList.remove('hidden');
+      } else {
+        statusField.classList.add('hidden');
+      }
+    }
+
+    document.getElementById('task-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('task-id').value;
+      const taskData = {
+        id: id || ('t-' + crypto.randomUUID()),
+        title: document.getElementById('task-title').value.trim(),
+        description: document.getElementById('task-desc').value.trim(),
+        origin: document.getElementById('task-origin').value,
+        eisenhower: document.getElementById('task-eisenhower').value,
+        effortValue: parseFloat(document.getElementById('task-effort-val').value) || 1,
+        effortPeriod: document.getElementById('task-effort-period').value,
+        type: document.getElementById('task-type').value,
+        kanbanStatus: document.getElementById('task-kanban-status').value || 'backlog'
+      };
+
+      if (id) {
+        const idx = appState.tasks.findIndex(t => t.id === id);
+        if (idx !== -1) appState.tasks[idx] = taskData;
+        showToast('Aufgabe aktualisiert & verschlüsselt.', 'success');
+      } else {
+        appState.tasks.push(taskData);
+        showToast('Neue Aufgabe verschlüsselt hinzugefügt.', 'success');
+      }
+
+      await saveVaultToLocalStorage();
+      closeTaskModal();
+      renderAll();
+    });
+
+    function deleteCurrentModalTask() {
+      const id = document.getElementById('task-id').value;
+      if (!id) return;
+      showConfirmModal(
+        'Aufgabe endgültig löschen?',
+        'Diese Aufgabe wird unwiderruflich aus Ihrem verschlüsselten Tresor entfernt.',
+        async () => {
+          appState.tasks = appState.tasks.filter(t => t.id !== id);
+          await saveVaultToLocalStorage();
+          closeTaskModal();
+          renderAll();
+          showToast('Aufgabe gelöscht.', 'info');
+        }
+      );
+    }
+
+    function confirmClearAllTasks() {
+      showConfirmModal(
+        'Alle Aufgaben löschen?',
+        'Möchten Sie wirklich alle aktuellen Aufgaben (inkl. Beispieldaten) löschen, um mit einer leeren Liste zu starten?',
+        async () => {
+          appState.tasks = [];
+          await saveVaultToLocalStorage();
+          renderAll();
+          showToast('Alle Aufgaben wurden entfernt.', 'info');
+        }
+      );
+    }
+
+    /**
+     * =====================================================================
+     * CUSTOM UI DIALOGS (TOAST & CONFIRMATION MODAL)
+     * =====================================================================
+     */
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-slate-900 text-white border-emerald-500',
+        error: 'bg-rose-900 text-white border-rose-500',
+        info: 'bg-slate-800 text-white border-indigo-400'
+      };
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-xl border-l-4 text-xs font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
+    }
+
+    function showConfirmModal(title, message, onConfirmCallback) {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+
+      const okBtn = document.getElementById('confirm-ok');
+      const cancelBtn = document.getElementById('confirm-cancel');
+
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        okBtn.onclick = null;
+        cancelBtn.onclick = null;
+      };
+
+      okBtn.onclick = () => {
+        cleanup();
+        onConfirmCallback();
+      };
+      cancelBtn.onclick = cleanup;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    // Boot application on load
+    window.addEventListener('DOMContentLoaded', () => {
+      initAuthScreen();
+    });
+  </script>
+</body>
+</html>
