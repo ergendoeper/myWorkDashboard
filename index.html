@@ -225,6 +225,12 @@
               <span id="presentation-label">Chef-Modus</span>
             </button>
 
+            <!-- KI-Sync (Klartext-JSON) Button -->
+            <button onclick="openAiJsonModal()" class="edit-control inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition" title="Klartext-JSON für den KI-Assistenten kopieren oder aktualisierte Aufgaben einfügen">
+              <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+              <span class="hidden sm:inline">KI-Sync (JSON)</span>
+            </button>
+
             <!-- GitHub Sync & Backup Button -->
             <button onclick="openGithubModal()" class="edit-control inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 transition" title="Verschlüsselten Tresor mit GitHub synchronisieren oder lokal sichern">
               <svg class="w-4 h-4 text-slate-700" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
@@ -535,6 +541,7 @@
             <label for="task-effort-period" class="block text-xs font-semibold text-slate-700 mb-1">Zeitbereich *</label>
             <select id="task-effort-period" required class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
               <option value="Woche">Std. / Woche</option>
+              <option value="2Wochen">Std. / Alle 2 Wochen</option>
               <option value="Monat">Std. / Monat</option>
               <option value="Quartal">Std. / Quartal</option>
             </select>
@@ -705,6 +712,98 @@
   </div>
 
   <!-- =====================================================================
+       5. KI-SYNC / KLARTEXT-JSON EXPORT & IMPORT MODAL
+       ===================================================================== -->
+  <div id="ai-json-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full p-6 sm:p-7 border border-slate-200 my-8">
+
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-xs">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900">KI-Sync: Klartext-JSON kopieren &amp; einfügen</h3>
+            <p class="text-xs text-slate-500">Schneller Austausch von Aufgaben mit deinem KI-Assistenten</p>
+          </div>
+        </div>
+        <button onclick="closeAiJsonModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Mode Tabs: Export vs. Import -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl mt-5 mb-4 text-xs font-medium">
+        <button type="button" id="ai-tab-export" onclick="switchAiJsonTab('export')" class="py-2 px-3 rounded-lg transition bg-white text-slate-900 shadow-xs font-semibold">
+          1. Aktuellen Stand kopieren (Export)
+        </button>
+        <button type="button" id="ai-tab-import" onclick="switchAiJsonTab('import')" class="py-2 px-3 rounded-lg transition text-slate-600 hover:text-slate-900">
+          2. Aktualisiertes JSON einfügen (Import)
+        </button>
+      </div>
+
+      <!-- TAB 1: EXPORT FOR AI -->
+      <div id="ai-panel-export" class="space-y-4">
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-start gap-2.5">
+          <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+          <div>
+            <strong>Sicherheits-Hinweis:</strong> Enthält unverschlüsselte Aufgabendaten und Kapazitätswerte, aber <strong>KEIN</strong> Master-Passwort und <strong>KEINEN</strong> GitHub-Token.
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="ai-json-export-text" class="text-xs font-semibold text-slate-700">Aktueller Aufgabenbestand (JSON)</label>
+            <span id="ai-export-count" class="text-[11px] text-slate-500">0 Aufgaben</span>
+          </div>
+          <textarea id="ai-json-export-text" readonly rows="9"
+            class="w-full p-3 text-xs font-mono bg-slate-900 text-emerald-300 border border-slate-700 rounded-xl focus:outline-none select-all"></textarea>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <button type="button" id="btn-copy-ai-prompt" onclick="copyAiJsonToClipboard(true)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 transition">
+            <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+            <span>Inkl. Chat-Prompt kopieren</span>
+          </button>
+
+          <button type="button" id="btn-copy-ai-json" onclick="copyAiJsonToClipboard(false)" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+            <span id="btn-copy-ai-json-label">JSON in Zwischenablage kopieren</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 2: IMPORT FROM AI -->
+      <div id="ai-panel-import" class="hidden space-y-4">
+        <div>
+          <label for="ai-json-import-text" class="block text-xs font-semibold text-slate-700 mb-1.5">
+            Vom KI-Assistenten generiertes JSON einfügen (Array <code>[...]</code> oder Objekt <code>{"tasks": [...]}</code>)
+          </label>
+          <textarea id="ai-json-import-text" rows="9" placeholder='[&#10;  {&#10;    "title": "Neue Aufgabe",&#10;    "origin": "core",&#10;    "eisenhower": "schedule",&#10;    "effortValue": 2,&#10;    "effortPeriod": "Woche",&#10;    "type": "recurring"&#10;  }&#10;]'
+            class="w-full p-3 text-xs font-mono bg-slate-50 text-slate-800 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        </div>
+
+        <!-- Validation Error / Preview Feedback -->
+        <div id="ai-import-feedback" class="hidden p-3 rounded-xl text-xs font-medium"></div>
+
+        <!-- Import Action Buttons -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <button type="button" onclick="processAiJsonImport('merge')" class="py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs rounded-xl shadow-xs transition flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
+            <span>Aktualisieren &amp; neue hinzufügen (Merge)</span>
+          </button>
+          <button type="button" onclick="processAiJsonImport('replace')" class="py-2.5 px-4 bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs rounded-xl shadow-xs transition flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <span>Komplette Aufgabenliste ersetzen</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- =====================================================================
        APPLICATION JAVASCRIPT (CRYPTO, GITHUB REST API, STATE, RENDERERS)
        ===================================================================== -->
   <script>
@@ -793,6 +892,7 @@
 
     const PERIOD_LABELS = {
       Woche: 'Std. / Woche',
+      '2Wochen': 'Std. / Alle 2 Wochen',
       Monat: 'Std. / Monat',
       Quartal: 'Std. / Quartal'
     };
@@ -868,6 +968,50 @@
           eisenhower: 'schedule',
           effortValue: 3,
           effortPeriod: 'Woche',
+          type: 'recurring',
+          kanbanStatus: 'backlog'
+        },
+        {
+          id: 't-' + crypto.randomUUID(),
+          title: 'Führungsmeeting TCIT (2-Wochen-Takt)',
+          description: 'Montags 14:00–17:00 Uhr, alle 2 Wochen (alternierend zum Führungsworkshop TCIT).',
+          origin: 'core',
+          eisenhower: 'schedule',
+          effortValue: 3,
+          effortPeriod: '2Wochen',
+          type: 'recurring',
+          kanbanStatus: 'backlog'
+        },
+        {
+          id: 't-' + crypto.randomUUID(),
+          title: 'Führungsworkshop TCIT (2-Wochen-Takt)',
+          description: 'Montags 14:00–17:00 Uhr, alle 2 Wochen (alternierend zum Führungsmeeting TCIT).',
+          origin: 'core',
+          eisenhower: 'schedule',
+          effortValue: 3,
+          effortPeriod: '2Wochen',
+          type: 'recurring',
+          kanbanStatus: 'backlog'
+        },
+        {
+          id: 't-' + crypto.randomUUID(),
+          title: 'ITSSV Team-Tag: Tactical Meeting & Breakouts',
+          description: 'Donnerstags (Woche A): 10:00–11:50 Tactical Meeting + 13:00–14:50 Tactical Breakouts.',
+          origin: 'core',
+          eisenhower: 'schedule',
+          effortValue: 3.75,
+          effortPeriod: '2Wochen',
+          type: 'recurring',
+          kanbanStatus: 'backlog'
+        },
+        {
+          id: 't-' + crypto.randomUUID(),
+          title: 'ITSSV Team-Tag: Gruppenmeeting & Arbeit am System',
+          description: 'Donnerstags (Woche B): 10:00–11:50 Gruppenmeeting + 13:00–14:50 Gruppenmeeting / Arbeit am System.',
+          origin: 'core',
+          eisenhower: 'schedule',
+          effortValue: 3.75,
+          effortPeriod: '2Wochen',
           type: 'recurring',
           kanbanStatus: 'backlog'
         },
@@ -1633,6 +1777,7 @@
     function getMonthlyHours(task) {
       const val = parseFloat(task.effortValue) || 0;
       if (task.effortPeriod === 'Woche') return val * WEEKS_PER_MONTH;
+      if (task.effortPeriod === '2Wochen') return val * (WEEKS_PER_MONTH / 2);
       if (task.effortPeriod === 'Quartal') return val / 3;
       return val; // 'Monat'
     }
@@ -2458,6 +2603,287 @@
 
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+    }
+
+    /**
+     * =====================================================================
+     * KI-SYNC / KLARTEXT-JSON EXPORT & IMPORT MODAL LOGIC
+     * =====================================================================
+     */
+    function buildCleanAiExportPayload() {
+      return {
+        weeklyCapacity: appState.weeklyNormHours,
+        tasks: appState.tasks.map(t => ({
+          id: t.id,
+          title: t.title,
+          description: t.description || '',
+          origin: t.origin,
+          eisenhower: t.eisenhower,
+          effortValue: t.effortValue,
+          effortPeriod: t.effortPeriod,
+          type: t.type,
+          kanbanStatus: t.kanbanStatus || 'backlog'
+        }))
+      };
+    }
+
+    function openAiJsonModal() {
+      if (appState.presentationMode) {
+        showToast('Im Chef-Modus ist der KI-Sync ausgeblendet.', 'info');
+        return;
+      }
+
+      const payload = buildCleanAiExportPayload();
+      document.getElementById('ai-json-export-text').value = JSON.stringify(payload, null, 2);
+      document.getElementById('ai-export-count').textContent = `${payload.tasks.length} Aufgaben`;
+      document.getElementById('ai-json-import-text').value = '';
+
+      const feedback = document.getElementById('ai-import-feedback');
+      feedback.classList.add('hidden');
+
+      switchAiJsonTab('export');
+
+      const modal = document.getElementById('ai-json-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAiJsonModal() {
+      const modal = document.getElementById('ai-json-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function switchAiJsonTab(tabName) {
+      const tabExport = document.getElementById('ai-tab-export');
+      const tabImport = document.getElementById('ai-tab-import');
+      const panelExport = document.getElementById('ai-panel-export');
+      const panelImport = document.getElementById('ai-panel-import');
+
+      if (tabName === 'export') {
+        tabExport.className = 'py-2 px-3 rounded-lg transition bg-white text-slate-900 shadow-xs font-semibold';
+        tabImport.className = 'py-2 px-3 rounded-lg transition text-slate-600 hover:text-slate-900';
+        panelExport.classList.remove('hidden');
+        panelImport.classList.add('hidden');
+      } else {
+        tabImport.className = 'py-2 px-3 rounded-lg transition bg-white text-slate-900 shadow-xs font-semibold';
+        tabExport.className = 'py-2 px-3 rounded-lg transition text-slate-600 hover:text-slate-900';
+        panelImport.classList.remove('hidden');
+        panelExport.classList.add('hidden');
+        document.getElementById('ai-json-import-text').focus();
+      }
+    }
+
+    function copyAiJsonToClipboard(includePrompt = false) {
+      const rawJson = document.getElementById('ai-json-export-text').value;
+      const textToCopy = includePrompt
+        ? `Hier ist mein aktueller Aufgabenbestand als JSON aus meinem Executive Workload Vault (erlaubte Werte: origin = "core" | "itssv_gap" | "org_gap", eisenhower = "do" | "schedule" | "delegate" | "eliminate", effortPeriod = "Woche" | "2Wochen" | "Monat" | "Quartal", type = "recurring" | "project", kanbanStatus = "backlog" | "in_progress" | "blocked" | "done").\nBitte ergänze oder aktualisiere meine Aufgaben gemäss meinen folgenden Angaben und gib mir das aktualisierte JSON zurück:\n\n\`\`\`json\n${rawJson}\n\`\`\``
+        : rawJson;
+
+      // Reliable iFrame-compatible clipboard copy via temporary textarea
+      const tempArea = document.createElement('textarea');
+      tempArea.value = textToCopy;
+      tempArea.style.position = 'fixed';
+      tempArea.style.left = '-9999px';
+      document.body.appendChild(tempArea);
+      tempArea.select();
+
+      let copied = false;
+      try {
+        copied = document.execCommand('copy');
+      } catch (err) {
+        copied = false;
+      }
+      document.body.removeChild(tempArea);
+
+      if (copied) {
+        const labelEl = document.getElementById('btn-copy-ai-json-label');
+        const origLabel = labelEl.textContent;
+        if (!includePrompt) {
+          labelEl.textContent = 'Kopiert!';
+          setTimeout(() => { labelEl.textContent = origLabel; }, 2000);
+        }
+        showToast(includePrompt ? 'JSON inkl. KI-Prompt in Zwischenablage kopiert!' : 'JSON in Zwischenablage kopiert!', 'success');
+      } else {
+        showToast('Kopieren fehlgeschlagen – bitte Textfeld manuell markieren (Strg+C / Cmd+C).', 'error');
+      }
+    }
+
+    function normalizeImportedTask(rawTask, index) {
+      if (!rawTask || typeof rawTask !== 'object') {
+        throw new Error(`Eintrag #${index + 1} ist kein gültiges JSON-Objekt.`);
+      }
+      const title = String(rawTask.title || '').trim();
+      if (!title) {
+        throw new Error(`Eintrag #${index + 1} besitzt keinen gültigen Titel ("title").`);
+      }
+
+      // Map aliases for origin
+      const originMap = {
+        core: 'core',
+        itssv_gap: 'itssv_gap',
+        gap_itssv: 'itssv_gap',
+        org_gap: 'org_gap',
+        gap_itoff: 'org_gap'
+      };
+      const origin = originMap[rawTask.origin] || 'core';
+
+      // Map aliases for Eisenhower quadrants
+      const eisMap = {
+        do: 'do',
+        iu: 'do',
+        schedule: 'schedule',
+        inu: 'schedule',
+        delegate: 'delegate',
+        niu: 'delegate',
+        eliminate: 'eliminate',
+        ninu: 'eliminate'
+      };
+      const eisenhower = eisMap[rawTask.eisenhower] || 'schedule';
+
+      // Map aliases for effort periods
+      const periodMap = {
+        Woche: 'Woche',
+        week: 'Woche',
+        '2Wochen': '2Wochen',
+        biweekly: '2Wochen',
+        Monat: 'Monat',
+        month: 'Monat',
+        Quartal: 'Quartal',
+        quarter: 'Quartal'
+      };
+      const effortPeriod = periodMap[rawTask.effortPeriod] || 'Woche';
+
+      const effortValue = parseFloat(rawTask.effortValue);
+      if (isNaN(effortValue) || effortValue <= 0) {
+        throw new Error(`Aufgabe „${title}“ hat keinen gültigen Stundenwert ("effortValue" > 0).`);
+      }
+
+      const validTypes = ['recurring', 'project'];
+      const type = validTypes.includes(rawTask.type) ? rawTask.type : 'recurring';
+
+      const validStatuses = ['backlog', 'in_progress', 'blocked', 'done'];
+      const kanbanStatus = validStatuses.includes(rawTask.kanbanStatus) ? rawTask.kanbanStatus : 'backlog';
+
+      return {
+        id: (rawTask.id && String(rawTask.id).trim()) ? String(rawTask.id).trim() : ('t-' + crypto.randomUUID()),
+        title,
+        description: String(rawTask.description || rawTask.notes || '').trim(),
+        origin,
+        eisenhower,
+        effortValue,
+        effortPeriod,
+        type,
+        kanbanStatus
+      };
+    }
+
+    function processAiJsonImport(mode) {
+      const rawInput = document.getElementById('ai-json-import-text').value.trim();
+      const feedback = document.getElementById('ai-import-feedback');
+      feedback.classList.add('hidden');
+
+      if (!rawInput) {
+        feedback.className = 'p-3 rounded-xl text-xs font-medium bg-rose-50 border border-rose-200 text-rose-700';
+        feedback.textContent = 'Bitte fügen Sie zuerst einen JSON-Text in das Feld ein.';
+        feedback.classList.remove('hidden');
+        return;
+      }
+
+      // Strip optional markdown ```json fences if user pasted the whole chat block
+      const cleanedJson = rawInput
+        .replace(/^```(?:json)?\s*/i, '')
+        .replace(/\s*```$/i, '')
+        .trim();
+
+      let parsed;
+      try {
+        parsed = JSON.parse(cleanedJson);
+      } catch (err) {
+        feedback.className = 'p-3 rounded-xl text-xs font-medium bg-rose-50 border border-rose-200 text-rose-700';
+        feedback.textContent = `JSON-Syntaxfehler: ${err.message}`;
+        feedback.classList.remove('hidden');
+        return;
+      }
+
+      let rawTasksArray = null;
+      let importedCapacity = null;
+
+      if (Array.isArray(parsed)) {
+        rawTasksArray = parsed;
+      } else if (parsed && typeof parsed === 'object' && Array.isArray(parsed.tasks)) {
+        rawTasksArray = parsed.tasks;
+        if (parsed.weeklyCapacity === 40 || parsed.weeklyCapacity === 42) {
+          importedCapacity = parsed.weeklyCapacity;
+        }
+      } else {
+        feedback.className = 'p-3 rounded-xl text-xs font-medium bg-rose-50 border border-rose-200 text-rose-700';
+        feedback.textContent = 'Ungültige Struktur: Erwartet wird ein JSON-Array [...] oder ein Objekt mit dem Feld "tasks": [...].';
+        feedback.classList.remove('hidden');
+        return;
+      }
+
+      let normalizedTasks;
+      try {
+        normalizedTasks = rawTasksArray.map((item, idx) => normalizeImportedTask(item, idx));
+      } catch (valErr) {
+        feedback.className = 'p-3 rounded-xl text-xs font-medium bg-rose-50 border border-rose-200 text-rose-700';
+        feedback.textContent = valErr.message;
+        feedback.classList.remove('hidden');
+        return;
+      }
+
+      const executeImport = async () => {
+        if (importedCapacity) {
+          appState.weeklyNormHours = importedCapacity;
+          document.getElementById('weekly-norm-select').value = String(importedCapacity);
+        }
+
+        if (mode === 'replace') {
+          appState.tasks = normalizedTasks;
+        } else {
+          // Merge by exact ID first, fallback to exact case-insensitive title match
+          let updatedCount = 0;
+          let addedCount = 0;
+
+          normalizedTasks.forEach(incoming => {
+            let existingIdx = appState.tasks.findIndex(t => t.id === incoming.id);
+            if (existingIdx === -1) {
+              existingIdx = appState.tasks.findIndex(t => t.title.toLowerCase() === incoming.title.toLowerCase());
+            }
+
+            if (existingIdx !== -1) {
+              // Preserve existing internal ID if matched by title
+              incoming.id = appState.tasks[existingIdx].id;
+              appState.tasks[existingIdx] = incoming;
+              updatedCount++;
+            } else {
+              appState.tasks.push(incoming);
+              addedCount++;
+            }
+          });
+
+          showToast(`Merge abgeschlossen: ${updatedCount} aktualisiert, ${addedCount} neu hinzugefügt.`, 'success');
+        }
+
+        await saveVaultToLocalStorage();
+        closeAiJsonModal();
+        renderAll();
+
+        if (mode === 'replace') {
+          showToast(`Aufgabenliste vollständig ersetzt (${normalizedTasks.length} Aufgaben verschlüsselt).`, 'success');
+        }
+      };
+
+      if (mode === 'replace') {
+        showConfirmModal(
+          'Komplette Aufgabenliste ersetzen?',
+          `Möchten Sie wirklich alle bisherigen ${appState.tasks.length} Aufgaben durch die ${normalizedTasks.length} importierten Aufgaben ersetzen?`,
+          executeImport
+        );
+      } else {
+        executeImport();
+      }
     }
 
     // Boot application on load
