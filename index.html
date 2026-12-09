@@ -266,7 +266,7 @@
     /* Weekly Plan View */
     .week-plan-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
       gap: 12px;
     }
     .week-col {
@@ -304,8 +304,32 @@
     @media (max-width: 1000px) { .kanban-grid { grid-template-columns: 1fr 1fr; } }
     .kanban-col { background: var(--surface-2); border-radius: 10px; padding: 10px; min-height: 360px; }
 
-    /* Mindmap */
+    /* Mindmap Cluster Styling */
     .mindmap-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .cluster-box {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+    }
+    .cluster-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      user-select: none;
+    }
+    .cluster-items {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
 
     /* Modals & Dropdown */
     .dropdown { position: relative; display: inline-block; }
@@ -684,6 +708,13 @@
 
       <!-- VIEW 4: MINDMAP -->
       <section id="view-mindmap" class="hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+          <div style="font-size:13px;color:var(--muted);">Gleichartige Arbeiten (Lead-/Stv.-Rekrutierungen, TCIT, Team-Tage, IOM, WTO, Architektur) sind zur besseren Lesbarkeit gebündelt. Klick auf einen Cluster öffnet die Einzelstellen.</div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-sm" onclick="toggleAllClusters(true)">Alle ausklappen</button>
+            <button class="btn btn-sm" onclick="toggleAllClusters(false)">Alle einklappen</button>
+          </div>
+        </div>
         <div class="mindmap-wrap" id="mindmap-container"></div>
       </section>
 
@@ -867,6 +898,7 @@
     let displayUnit = 'week'; // DEFAULT: Std/Woche
     let currentView = 'dashboard';
     let latestGuestBundle = null;
+    let openClusters = { 'Rekrutierung – Lead': true };
 
     let appState = {
       weeklyCapacity: 42,
@@ -1093,7 +1125,6 @@
       let val = Number(task.effortValue ?? task.hours ?? 0);
       const p = (task.effortPeriod ?? task.period ?? 'Woche').toLowerCase();
 
-      // Optionaler Aufwandssprung ab 2027 (z.B. WTO1/WTO2 nach Publikation)
       if (targetDate && targetDate.getFullYear() >= 2027 && task.effort2027) {
         val = Number(task.effort2027);
         return val;
@@ -1326,7 +1357,6 @@
         const kw = getISOWeek(weekStart);
         const dateRange = `${weekStart.toLocaleDateString('de-CH', { day: '2-digit', month: '2-digit' })} – ${weekEnd.toLocaleDateString('de-CH', { day: '2-digit', month: '2-digit', year: '2-digit' })}`;
 
-        // Aktive Aufgaben in dieser Kalenderwoche ermitteln
         const activeItems = [];
         let weekTotal = 0;
 
@@ -1338,10 +1368,9 @@
           }
           if (t.dueDate) {
             const dd = new Date(t.dueDate + 'T23:59:59');
-            if (dd < weekStart) return; // Abgeschlossen vor dieser Woche!
+            if (dd < weekStart) return;
           }
 
-          // Alternierende 2-Wochen-Gefässe realistisch abbilden
           let h = getWeeklyHours(t, weekStart);
           const p = (t.effortPeriod || '').toLowerCase();
           if (p === '2wochen' || p === 'biweekly') {
@@ -1363,7 +1392,6 @@
         const pct = Math.round((weekTotal / cap) * 100);
         const isOver = weekTotal > cap;
 
-        // Top 6 direkt sichtbar + Rest zusammengefasst für übersichtliche Wochenkarten
         const topItems = activeItems.slice(0, 7);
         const restItems = activeItems.slice(7);
         const restSum = restItems.reduce((a, x) => a + x.hours, 0);
@@ -1490,6 +1518,32 @@
       }
     }
 
+    /* --- MINDMAP WITH THEMATIC CLUSTERS --- */
+    function getClusterName(t) {
+      const title = t.title || '';
+      if (title.startsWith('Rekrutierung:') && title.includes('[Lead]')) return 'Rekrutierung – Lead (Direktführung)';
+      if (title.startsWith('Rekrutierung:') && title.includes('[Stv.:')) return 'Rekrutierung – Delegiert (Roman / Elli)';
+      if (title.includes('TCIT')) return 'TCIT Führungsgefässe';
+      if (title.includes('ITSSV Team-Tag')) return 'ITSSV Team-Tage';
+      if (title.includes('IOM:')) return 'IOM-Initiativen (Interim Operating Model)';
+      if (title.includes('WTO')) return 'WTO-Ausschreibungen & Transformation';
+      if (title.toLowerCase().includes('architekt')) return 'Architektur-Kompensation (ITSSV / ITOFF)';
+      return null;
+    }
+
+    function toggleCluster(name) {
+      openClusters[name] = !openClusters[name];
+      renderMindmap();
+    }
+
+    function toggleAllClusters(expand) {
+      appState.tasks.forEach(t => {
+        const c = getClusterName(t);
+        if (c) openClusters[c] = expand;
+      });
+      renderMindmap();
+    }
+
     function renderMindmap() {
       const groups = [
         { key: 'core', label: 'Core Job (ITSSV Führung)', color: '#334155' },
@@ -1497,8 +1551,8 @@
         { key: 'gap_orga', label: 'Lücke Orga / Nachbarteam (ITOFF)', color: '#dc2626' }
       ];
       document.getElementById('mindmap-container').innerHTML = `
-        <div style="display:grid;grid-template-columns:220px 1fr;gap:24px;align-items:center;">
-          <div style="background:#0f172a;color:#fff;padding:18px;border-radius:12px;text-align:center;">
+        <div style="display:grid;grid-template-columns:220px 1fr;gap:24px;align-items:start;">
+          <div style="background:#0f172a;color:#fff;padding:18px;border-radius:12px;text-align:center;position:sticky;top:10px;">
             <div style="font-size:12px;opacity:0.8;">Rolle & Gesamtlast</div>
             <div style="font-size:17px;font-weight:800;margin:4px 0;">Teamleiter ITSSV</div>
             <div style="font-size:13px;color:#fbbf24;font-weight:700;">${formatEffort(appState.tasks.reduce((a,t)=>a+getWeeklyHours(t),0))}</div>
@@ -1507,15 +1561,49 @@
             ${groups.map(g => {
               const items = appState.tasks.filter(t => t.origin === g.key);
               const sumW = items.reduce((a, t) => a + getWeeklyHours(t), 0);
+
+              const clusters = {};
+              const singles = [];
+              items.forEach(t => {
+                const cname = getClusterName(t);
+                if (cname) {
+                  if (!clusters[cname]) clusters[cname] = [];
+                  clusters[cname].push(t);
+                } else {
+                  singles.push(t);
+                }
+              });
+
+              const clusterHtml = Object.entries(clusters).map(([cname, cItems]) => {
+                const cSum = cItems.reduce((a, t) => a + getWeeklyHours(t), 0);
+                const isOpen = !!openClusters[cname];
+                const safeCname = cname.replace(/'/g, "\'");
+                return `
+                  <div class="cluster-box">
+                    <div class="cluster-header" onclick="toggleCluster('${safeCname}')">
+                      <span>${isOpen ? '▾' : '▸'} ${escapeHtml(cname)} <span style="color:var(--muted);font-weight:400;">(${cItems.length} Aufgaben)</span></span>
+                      <strong>${formatEffort(cSum)}</strong>
+                    </div>
+                    ${isOpen ? `
+                      <div class="cluster-items">
+                        ${cItems.map(t => `<span style="background:var(--bg);border:1px solid var(--border);padding:4px 8px;border-radius:6px;font-size:12px;">${escapeHtml(t.title)} <strong>(${formatEffort(getWeeklyHours(t))})</strong> <span style="color:var(--muted);font-size:11px;">[${formatShortDue(t.dueDate)}]</span></span>`).join('')}
+                      </div>` : ''}
+                  </div>`;
+              }).join('');
+
+              const singlesHtml = singles.length ? `
+                <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                  ${singles.map(t => `<span style="background:#fff;border:1px solid var(--border);padding:5px 9px;border-radius:6px;font-size:12px;">${escapeHtml(t.title)} <strong>(${formatEffort(getWeeklyHours(t))})</strong> <span style="color:var(--muted);font-size:11px;">[${formatShortDue(t.dueDate)}]</span></span>`).join('')}
+                </div>` : '';
+
               return `
-                <div style="border-left:4px solid ${g.color};padding-left:14px;background:var(--bg);padding:12px;border-radius:8px;">
-                  <div style="font-weight:700;color:${g.color};margin-bottom:6px;display:flex;justify-content:space-between;">
+                <div style="border-left:4px solid ${g.color};background:var(--bg);padding:12px 14px;border-radius:8px;">
+                  <div style="font-weight:700;color:${g.color};margin-bottom:8px;display:flex;justify-content:space-between;">
                     <span>${g.label} (${items.length})</span>
                     <span>${formatEffort(sumW)}</span>
                   </div>
-                  <div style="display:flex;flex-wrap:wrap;gap:6px;">
-                    ${items.map(t => `<span style="background:#fff;border:1px solid var(--border);padding:4px 8px;border-radius:6px;font-size:12px;">${escapeHtml(t.title)} <strong>(${formatEffort(getWeeklyHours(t))})</strong> <span style="color:var(--muted);font-size:11px;">[${formatShortDue(t.dueDate)}]</span></span>`).join('')}
-                  </div>
+                  ${clusterHtml}
+                  ${singlesHtml}
                 </div>`;
             }).join('')}
           </div>
@@ -1749,13 +1837,39 @@
       document.getElementById('ai-modal').classList.remove('hidden');
     }
 
+    function normalizeImportedTask(raw) {
+      const periodMap = {
+        week: 'Woche', woche: 'Woche',
+        biweekly: '2Wochen', '2wochen': '2Wochen',
+        month: 'Monat', monat: 'Monat',
+        quarter: 'Quartal', quartal: 'Quartal'
+      };
+      const quadMap = { q1: 'do', q2: 'schedule', q3: 'delegate', q4: 'eliminate' };
+      const rawPeriod = String(raw.effortPeriod ?? raw.period ?? 'Woche').toLowerCase();
+      const rawQuad = String(raw.eisenhower ?? raw.quadrant ?? 'schedule').toLowerCase();
+      return {
+        ...raw,
+        id: raw.id || 'task-' + Math.random().toString(36).slice(2, 9),
+        title: raw.title || 'Unbenannte Aufgabe',
+        description: raw.description ?? raw.notes ?? '',
+        origin: raw.origin ?? raw.category ?? 'core',
+        eisenhower: quadMap[rawQuad] || rawQuad,
+        effortValue: Number(raw.effortValue ?? raw.hours ?? 0),
+        effortPeriod: periodMap[rawPeriod] || raw.effortPeriod || 'Woche',
+        type: raw.type || 'project',
+        kanbanStatus: raw.kanbanStatus ?? raw.status ?? 'in_progress',
+        startDate: raw.startDate || '',
+        dueDate: raw.dueDate || ''
+      };
+    }
+
     async function importAiJson(replaceAll) {
       if (isGuestMode) return;
       let raw = document.getElementById('ai-json-box').value.trim();
       raw = raw.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
       try {
         const parsed = JSON.parse(raw);
-        const list = Array.isArray(parsed) ? parsed : (parsed.tasks || []);
+        const list = (Array.isArray(parsed) ? parsed : (parsed.tasks || [])).map(normalizeImportedTask);
         if (parsed.weeklyCapacity) appState.weeklyCapacity = parsed.weeklyCapacity;
         if (replaceAll) {
           appState.tasks = list;
