@@ -53,7 +53,7 @@
     .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
     .btn-primary:hover { background: var(--primary-hover); }
     .btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .btn-accent:hover { background: #1d4ed8; }
+    .btn-accent:hover { opacity: 0.92; }
     .btn-danger { background: #dc2626; color: #fff; border-color: #dc2626; }
     .btn-sm { padding: 4px 8px; font-size: 12px; }
     .hidden { display: none !important; }
@@ -181,7 +181,7 @@
     .nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
 
     /* Main Content */
-    .container { max-width: 1480px; margin: 0 auto; padding: 18px 20px; }
+    .container { max-width: 1520px; margin: 0 auto; padding: 18px 20px; }
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -278,7 +278,7 @@
       flex-direction: column;
       gap: 8px;
     }
-    .week-col.over-cap { border-top: 4px solid #dc2626; }
+    .week-col.over-cap { border-top: 4px solid var(--q1); }
     .week-col.ok-cap { border-top: 4px solid #16a34a; }
     .week-col-header {
       border-bottom: 1px solid var(--border);
@@ -304,31 +304,140 @@
     @media (max-width: 1000px) { .kanban-grid { grid-template-columns: 1fr 1fr; } }
     .kanban-col { background: var(--surface-2); border-radius: 10px; padding: 10px; min-height: 360px; }
 
-    /* Mindmap Cluster Styling */
-    .mindmap-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
-    .cluster-box {
-      background: #fff;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      padding: 8px 10px;
-      margin-bottom: 8px;
+    /* DYNAMIC MINDMAP WITH SVG BEZIER CONNECTORS */
+    .mindmap-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
     }
-    .cluster-header {
+    .mm-canvas {
+      position: relative;
+      min-width: 1120px;
+      display: grid;
+      grid-template-columns: 200px 280px 1fr;
+      gap: 64px;
+      align-items: center;
+      padding: 10px 4px;
+    }
+    .mm-svg-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .mm-col {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .mm-root-node {
+      background: var(--primary);
+      color: #fff;
+      padding: 18px 14px;
+      border-radius: 14px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.16);
+      border: 2px solid var(--primary);
+    }
+    .mm-branch-node {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-left-width: 6px;
+      border-radius: 11px;
+      padding: 12px 14px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    .mm-branch-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 6px 0;
+    }
+    .mm-leaf-node {
+      background: var(--bg);
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      transition: all 0.15s;
+    }
+    .mm-leaf-node.mm-cluster {
+      background: var(--surface);
+      border: 1.5px solid #94a3b8;
+      cursor: pointer;
+    }
+    .mm-leaf-node.mm-cluster:hover {
+      border-color: var(--accent);
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.12);
+    }
+    .mm-sub-list {
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px dashed #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .mm-sub-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 13px;
-      user-select: none;
+      gap: 8px;
+      background: var(--bg);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      border: 1px solid var(--border);
     }
-    .cluster-items {
-      margin-top: 8px;
-      padding-top: 6px;
-      border-top: 1px dashed var(--border);
+
+    /* Theme Customizer Grid */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .preset-card {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      cursor: pointer;
+      background: var(--bg);
+      text-align: left;
+      transition: all 0.15s;
+    }
+    .preset-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .swatch-row { display: flex; gap: 4px; margin-top: 6px; }
+    .swatch-dot { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.12); }
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .color-picker-item {
       display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+    }
+    .color-picker-item input[type="color"] {
+      width: 32px;
+      height: 26px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
     }
 
     /* Modals & Dropdown */
@@ -371,7 +480,7 @@
       background: var(--surface);
       border-radius: 14px;
       width: 100%;
-      max-width: 650px;
+      max-width: 670px;
       max-height: 90vh;
       overflow-y: auto;
       padding: 22px;
@@ -398,7 +507,7 @@
         display: flex;
         justify-content: space-between;
         align-items: flex-end;
-        border-bottom: 2px solid #0f172a;
+        border-bottom: 2px solid var(--primary);
         padding-bottom: 4px;
         margin-bottom: 6px;
       }
@@ -453,12 +562,12 @@
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
-      .p-tag-core { background: #e2e8f0 !important; color: #334155 !important; }
-      .p-tag-itssv { background: #fef3c7 !important; color: #92400e !important; }
-      .p-tag-orga { background: #fee2e2 !important; color: #991b1b !important; }
+      .p-tag-core { background: var(--core-bg) !important; color: var(--core) !important; }
+      .p-tag-itssv { background: var(--itssv-bg) !important; color: var(--itssv) !important; }
+      .p-tag-orga { background: var(--orga-bg) !important; color: var(--orga) !important; }
       .p-due {
         font-size: 6.8pt;
-        color: #1d4ed8;
+        color: var(--accent);
         font-weight: 600;
         white-space: nowrap;
       }
@@ -466,7 +575,7 @@
         margin-top: 6px;
         padding: 5px 7px;
         background: #f1f5f9 !important;
-        border-left: 3px solid #0f172a;
+        border-left: 3px solid var(--primary);
         font-size: 7.7pt;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
@@ -581,6 +690,9 @@
           <button id="cap-42" class="active" onclick="setWeeklyCapacity(42)">42h/Wo</button>
           <button id="cap-40" onclick="setWeeklyCapacity(40)">40h/Wo</button>
         </div>
+
+        <!-- Farben-Anpassungs-Menü -->
+        <button class="btn" onclick="openThemeModal()" title="Farbschema & Kategorienfarben anpassen">🎨 Farben</button>
 
         <!-- Druck-Dropdown (2 Varianten) -->
         <div class="dropdown">
@@ -706,11 +818,17 @@
         <div class="eisenhower-grid" id="eisenhower-board"></div>
       </section>
 
-      <!-- VIEW 4: MINDMAP -->
+      <!-- VIEW 4: DYNAMIC MINDMAP WITH SVG BEZIER LINES & GROUPING -->
       <section id="view-mindmap" class="hidden">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
-          <div style="font-size:13px;color:var(--muted);">Gleichartige Arbeiten (Lead-/Stv.-Rekrutierungen, TCIT, Team-Tage, IOM, WTO, Architektur) sind zur besseren Lesbarkeit gebündelt. Klick auf einen Cluster öffnet die Einzelstellen.</div>
-          <div style="display:flex;gap:8px;">
+          <div style="font-size:13px;color:var(--muted);">
+            <strong>Dynamische Mindmap:</strong> Verbindet deine Rolle über Bezier-Pfade mit den 3 Ursachen-Ästen und Themen-Clustern. Klick auf einen Cluster klappt die Einzelaufgaben auf/zu.
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;cursor:pointer;background:var(--surface);padding:5px 9px;border:1px solid var(--border);border-radius:7px;">
+              <input type="checkbox" id="mm-group-toggle" checked onchange="renderMindmap()" />
+              Themen-Gruppierung
+            </label>
             <button class="btn btn-sm" onclick="toggleAllClusters(true)">Alle ausklappen</button>
             <button class="btn btn-sm" onclick="toggleAllClusters(false)">Alle einklappen</button>
           </div>
@@ -728,6 +846,71 @@
 
   <!-- DEDICATED 1-PAGE A4 PRINT SHEET -->
   <div id="print-sheet"></div>
+
+  <!-- MODAL: THEME / COLOR CUSTOMIZER -->
+  <div id="theme-modal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h3 style="margin:0;">🎨 Farben & Design anpassen</h3>
+        <button class="btn btn-sm" onclick="resetThemeColors()">Standard wiederherstellen</button>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin-top:0;">
+        Wähle ein vordefiniertes Farbschema oder passe einzelne Farben für UI, Herkunfts-Kategorien und Eisenhower-Quadranten live an (gilt auch für den A4-Druck & die Mindmap-Linien).
+      </p>
+
+      <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;text-transform:uppercase;">1. Schnellauswahl (Presets)</div>
+      <div class="preset-grid" id="theme-presets"></div>
+
+      <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;text-transform:uppercase;">2. Einzelne Farben anpassen</div>
+      <div class="color-grid">
+        <div class="color-picker-item">
+          <span style="font-size:12px;font-weight:600;">Kopfzeile & Primär</span>
+          <input type="color" id="cp-primary" oninput="liveUpdateTheme()" />
+        </div>
+        <div class="color-picker-item">
+          <span style="font-size:12px;font-weight:600;">Akzent & Aktive Tabs</span>
+          <input type="color" id="cp-accent" oninput="liveUpdateTheme()" />
+        </div>
+        <div class="color-picker-item">
+          <span style="font-size:12px;font-weight:600;">Hintergrundfläche</span>
+          <input type="color" id="cp-bg" oninput="liveUpdateTheme()" />
+        </div>
+        <div class="color-picker-item">
+          <span style="font-size:12px;font-weight:600;">Core Job (Führung)</span>
+          <input type="color" id="cp-core" oninput="liveUpdateTheme()" />
+        </div>
+        <div class="color-picker-item">
+          <span style="font-size:12px;font-weight:600;">Lücke ITSSV (Vakanz)</span>
+          <input type="color" id="cp-itssv" oninput="liveUpdateTheme()" />
+        </div>
+        <div class="color-picker-item">
+          <span style="font-size:12px;font-weight:600;">Lücke Orga / ITOFF</span>
+          <input type="color" id="cp-orga" oninput="liveUpdateTheme()" />
+        </div>
+        <div class="color-picker-item">
+          <span style="font-size:12px;font-weight:600;">Q1: Sofort tun (Do)</span>
+          <input type="color" id="cp-q1" oninput="liveUpdateTheme()" />
+        </div>
+        <div class="color-picker-item">
+          <span style="font-size:12px;font-weight:600;">Q2: Terminieren (Schedule)</span>
+          <input type="color" id="cp-q2" oninput="liveUpdateTheme()" />
+        </div>
+        <div class="color-picker-item">
+          <span style="font-size:12px;font-weight:600;">Q3: Delegieren (Delegate)</span>
+          <input type="color" id="cp-q3" oninput="liveUpdateTheme()" />
+        </div>
+        <div class="color-picker-item">
+          <span style="font-size:12px;font-weight:600;">Q4: Eliminieren / Parken</span>
+          <input type="color" id="cp-q4" oninput="liveUpdateTheme()" />
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;">
+        <button class="btn" onclick="closeModal('theme-modal')">Schliessen</button>
+        <button class="btn btn-primary owner-only" onclick="saveThemeToVault()">Im Tresor speichern</button>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL: TASK EDIT -->
   <div id="task-modal" class="modal-backdrop hidden">
@@ -816,7 +999,7 @@
     <div class="modal">
       <h3 style="margin-top:0;">👤 Schreibgeschützten Gast-Zugang für Vorgesetzten generieren</h3>
       <p style="font-size:13px;color:var(--muted);">
-        Erzeugt eine eigene, <strong>AES-GCM-256 verschlüsselte Read-Only-Kopie</strong> deiner Aufgaben (inkl. End-Terminen & Wochenplan) – garantiert <strong>ohne</strong> dein Master-Passwort und <strong>ohne</strong> deinen GitHub-Token.
+        Erzeugt eine eigene, <strong>AES-GCM-256 verschlüsselte Read-Only-Kopie</strong> deiner Aufgaben (inkl. End-Terminen, Wochenplan & Farbschema) – garantiert <strong>ohne</strong> dein Master-Passwort und <strong>ohne</strong> deinen GitHub-Token.
       </p>
       <div class="form-group">
         <label>Gast-Passwort für deinen Vorgesetzten festlegen</label>
@@ -893,6 +1076,7 @@
 
   <script>
     const STORAGE_KEY = 'itssv_encrypted_vault_v3';
+    const THEME_STORAGE_KEY = 'itssv_ui_theme_v1';
     let masterPassword = null;
     let isGuestMode = false;
     let displayUnit = 'week'; // DEFAULT: Std/Woche
@@ -900,8 +1084,49 @@
     let latestGuestBundle = null;
     let openClusters = { 'Rekrutierung – Lead': true };
 
+    const DEFAULT_THEME = {
+      primary: '#1e293b',
+      accent: '#2563eb',
+      bg: '#f8fafc',
+      core: '#334155',
+      itssv: '#b45309',
+      orga: '#b91c1c',
+      q1: '#dc2626',
+      q2: '#2563eb',
+      q3: '#d97706',
+      q4: '#64748b'
+    };
+
+    const THEME_PRESETS = [
+      {
+        name: 'Executive Slate (Standard)',
+        colors: { ...DEFAULT_THEME }
+      },
+      {
+        name: 'Bund / Verwaltung Klassik',
+        colors: { primary: '#991b1b', accent: '#b91c1c', bg: '#fafafa', core: '#374151', itssv: '#d97706', orga: '#dc2626', q1: '#dc2626', q2: '#1d4ed8', q3: '#d97706', q4: '#6b7280' }
+      },
+      {
+        name: 'Ozean & Petrol',
+        colors: { primary: '#0f4c5c', accent: '#0284c7', bg: '#f0f9ff', core: '#0f4c5c', itssv: '#ea580c', orga: '#e11d48', q1: '#e11d48', q2: '#0284c7', q3: '#f59e0b', q4: '#64748b' }
+      },
+      {
+        name: 'Waldgrün & Sand',
+        colors: { primary: '#14532d', accent: '#15803d', bg: '#f7fee7', core: '#166534', itssv: '#ca8a04', orga: '#dc2626', q1: '#dc2626', q2: '#15803d', q3: '#d97706', q4: '#57534e' }
+      },
+      {
+        name: 'Nordic Indigo',
+        colors: { primary: '#312e81', accent: '#4f46e5', bg: '#f5f3ff', core: '#3730a3', itssv: '#d97706', orga: '#be123c', q1: '#be123c', q2: '#4f46e5', q3: '#ea580c', q4: '#64748b' }
+      },
+      {
+        name: 'Kontrast / Farbenblind-freundlich',
+        colors: { primary: '#111827', accent: '#0072b2', bg: '#ffffff', core: '#334155', itssv: '#e69f00', orga: '#d55e00', q1: '#d55e00', q2: '#0072b2', q3: '#cc79a7', q4: '#64748b' }
+      }
+    ];
+
     let appState = {
       weeklyCapacity: 42,
+      theme: { ...DEFAULT_THEME },
       github: { repo: 'ergendoeper/myWorkDashboard', path: 'vault-data.enc.json', pat: '' },
       tasks: []
     };
@@ -943,6 +1168,94 @@
       {"id": "core-toolsel-22", "title": "Selektion: IAM-Plattform, Testing-Tools & Collaboration-Stack", "description": "Verantwortung für die drei parallelen System-/Tool-Evaluationen.", "origin": "core", "eisenhower": "schedule", "effortValue": 6, "effortPeriod": "Woche", "type": "project", "kanbanStatus": "in_progress", "startDate": "", "dueDate": "2027-03-31"},
       {"id": "gap-instana-23", "title": "Einführung e2e Observability-System (IBM Instana)", "description": "Verantwortung für Einführung IBM Instana (solange Observability-Spezialist unbesetzt).", "origin": "gap_itssv", "eisenhower": "do", "effortValue": 4, "effortPeriod": "Woche", "type": "project", "kanbanStatus": "in_progress", "startDate": "", "dueDate": "2027-03-31"}
     ];
+
+    /* --- THEME / COLOR ENGINE --- */
+    function hexToRgba(hex, alpha) {
+      const clean = (hex || '#334155').replace('#', '');
+      const full = clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean;
+      const num = parseInt(full, 16);
+      const r = (num >> 16) & 255;
+      const g = (num >> 8) & 255;
+      const b = num & 255;
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function applyTheme(themeObj) {
+      const t = { ...DEFAULT_THEME, ...(themeObj || {}) };
+      appState.theme = t;
+      const root = document.documentElement;
+      root.style.setProperty('--primary', t.primary);
+      root.style.setProperty('--primary-hover', t.primary);
+      root.style.setProperty('--accent', t.accent);
+      root.style.setProperty('--bg', t.bg);
+      root.style.setProperty('--core', t.core);
+      root.style.setProperty('--core-bg', hexToRgba(t.core, 0.14));
+      root.style.setProperty('--itssv', t.itssv);
+      root.style.setProperty('--itssv-bg', hexToRgba(t.itssv, 0.16));
+      root.style.setProperty('--orga', t.orga);
+      root.style.setProperty('--orga-bg', hexToRgba(t.orga, 0.15));
+      root.style.setProperty('--q1', t.q1);
+      root.style.setProperty('--q2', t.q2);
+      root.style.setProperty('--q3', t.q3);
+      root.style.setProperty('--q4', t.q4);
+      localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(t));
+    }
+
+    function openThemeModal() {
+      const t = appState.theme || DEFAULT_THEME;
+      Object.keys(DEFAULT_THEME).forEach(k => {
+        const el = document.getElementById('cp-' + k);
+        if (el) el.value = t[k];
+      });
+      document.getElementById('theme-presets').innerHTML = THEME_PRESETS.map((p, idx) => `
+        <button type="button" class="preset-card" onclick="selectPresetTheme(${idx})">
+          <div style="font-size:12px;font-weight:700;">${escapeHtml(p.name)}</div>
+          <div class="swatch-row">
+            <span class="swatch-dot" style="background:${p.colors.primary}"></span>
+            <span class="swatch-dot" style="background:${p.colors.accent}"></span>
+            <span class="swatch-dot" style="background:${p.colors.core}"></span>
+            <span class="swatch-dot" style="background:${p.colors.itssv}"></span>
+            <span class="swatch-dot" style="background:${p.colors.orga}"></span>
+          </div>
+        </button>
+      `).join('');
+      document.getElementById('theme-modal').classList.remove('hidden');
+    }
+
+    function selectPresetTheme(idx) {
+      const preset = THEME_PRESETS[idx];
+      if (!preset) return;
+      applyTheme(preset.colors);
+      Object.keys(DEFAULT_THEME).forEach(k => {
+        const el = document.getElementById('cp-' + k);
+        if (el) el.value = preset.colors[k];
+      });
+      renderAll();
+    }
+
+    function liveUpdateTheme() {
+      const next = {};
+      Object.keys(DEFAULT_THEME).forEach(k => {
+        const el = document.getElementById('cp-' + k);
+        next[k] = el ? el.value : DEFAULT_THEME[k];
+      });
+      applyTheme(next);
+      renderAll();
+    }
+
+    function resetThemeColors() {
+      applyTheme(DEFAULT_THEME);
+      Object.keys(DEFAULT_THEME).forEach(k => {
+        const el = document.getElementById('cp-' + k);
+        if (el) el.value = DEFAULT_THEME[k];
+      });
+      renderAll();
+    }
+
+    async function saveThemeToVault() {
+      await persistVault();
+      closeModal('theme-modal');
+    }
 
     /* --- CRYPTO HELPERS (AES-GCM 256 + PBKDF2) --- */
     function bufToB64(buf) { return btoa(String.fromCharCode(...new Uint8Array(buf))); }
@@ -994,11 +1307,16 @@
     }
 
     function enterApp(stateObj, guest = false) {
+      const savedLocalTheme = (() => {
+        try { return JSON.parse(localStorage.getItem(THEME_STORAGE_KEY) || 'null'); } catch { return null; }
+      })();
       appState = {
         weeklyCapacity: stateObj.weeklyCapacity || 42,
+        theme: stateObj.theme || savedLocalTheme || { ...DEFAULT_THEME },
         github: guest ? { repo: '', path: '', pat: '' } : (stateObj.github || { repo: 'ergendoeper/myWorkDashboard', path: 'vault-data.enc.json', pat: '' }),
         tasks: Array.isArray(stateObj.tasks) ? stateObj.tasks : []
       };
+      applyTheme(appState.theme);
       isGuestMode = guest;
       document.getElementById('auth-screen').classList.add('hidden');
       document.getElementById('app-shell').classList.remove('hidden');
@@ -1041,6 +1359,7 @@
       masterPassword = pw;
       const initData = {
         weeklyCapacity: 42,
+        theme: { ...DEFAULT_THEME },
         github: { repo: 'ergendoeper/myWorkDashboard', path: 'vault-data.enc.json', pat: '' },
         tasks: seed === 'full' ? JSON.parse(JSON.stringify(SEED_TASKS)) : []
       };
@@ -1089,6 +1408,7 @@
         role: 'guest_readonly',
         generatedAt: new Date().toISOString(),
         weeklyCapacity: appState.weeklyCapacity,
+        theme: appState.theme,
         tasks: appState.tasks
       };
       latestGuestBundle = await encryptPayload(sanitizedState, gPw);
@@ -1214,6 +1534,7 @@
 
     function renderDashboard() {
       const cap = appState.weeklyCapacity;
+      const tCol = appState.theme || DEFAULT_THEME;
       let totalW = 0, coreW = 0, itssvW = 0, orgaW = 0;
       const qSum = { do: 0, schedule: 0, delegate: 0, eliminate: 0 };
 
@@ -1233,12 +1554,12 @@
       document.getElementById('kpi-container').innerHTML = `
         <div class="card">
           <div class="kpi-label">Aktive Gesamtauslastung</div>
-          <div class="kpi-val" style="color:${totalPct > 100 ? '#dc2626' : '#0f172a'};">${formatEffort(totalW)}</div>
+          <div class="kpi-val" style="color:${totalPct > 100 ? tCol.q1 : 'var(--text)'};">${formatEffort(totalW)}</div>
           <div class="kpi-sub">${totalPct}% von ${cap}h/Woche (${(totalW * 4.33).toFixed(0)}h/Monat)</div>
         </div>
         <div class="card">
           <div class="kpi-label">Regulärer Core Job</div>
-          <div class="kpi-val">${formatEffort(coreW)}</div>
+          <div class="kpi-val" style="color:var(--core);">${formatEffort(coreW)}</div>
           <div class="kpi-sub">${Math.round((coreW / cap) * 100)}% des Soll-Pensums</div>
         </div>
         <div class="card">
@@ -1256,22 +1577,22 @@
       const safeTot = Math.max(totalW, 0.1);
       document.getElementById('origin-chart').innerHTML = `
         <div style="height:24px;border-radius:8px;overflow:hidden;display:flex;background:#e2e8f0;margin:12px 0;">
-          <div style="width:${(coreW/safeTot)*100}%;background:#334155;" title="Core Job"></div>
-          <div style="width:${(itssvW/safeTot)*100}%;background:#d97706;" title="Lücke ITSSV"></div>
-          <div style="width:${(orgaW/safeTot)*100}%;background:#dc2626;" title="Lücke Orga"></div>
+          <div style="width:${(coreW/safeTot)*100}%;background:var(--core);" title="Core Job"></div>
+          <div style="width:${(itssvW/safeTot)*100}%;background:var(--itssv);" title="Lücke ITSSV"></div>
+          <div style="width:${(orgaW/safeTot)*100}%;background:var(--orga);" title="Lücke Orga"></div>
         </div>
         <div style="display:grid;gap:6px;font-size:13px;">
-          <div style="display:flex;justify-content:space-between;"><span>■ Core Job (ITSSV Führung)</span><strong>${formatEffort(coreW)} (${Math.round((coreW/cap)*100)}%)</strong></div>
+          <div style="display:flex;justify-content:space-between;color:var(--core);"><span>■ Core Job (ITSSV Führung)</span><strong>${formatEffort(coreW)} (${Math.round((coreW/cap)*100)}%)</strong></div>
           <div style="display:flex;justify-content:space-between;color:var(--itssv);"><span>■ Lücke ITSSV (Offene Stellen)</span><strong>${formatEffort(itssvW)} (${Math.round((itssvW/cap)*100)}%)</strong></div>
           <div style="display:flex;justify-content:space-between;color:var(--orga);"><span>■ Lücke Orga / Nachbarteam</span><strong>${formatEffort(orgaW)} (${Math.round((orgaW/cap)*100)}%)</strong></div>
         </div>
       `;
 
       const qMeta = [
-        ['do', '1. Sofort tun (Wichtig & Dringend)', '#dc2626'],
-        ['schedule', '2. Terminieren (Wichtig & Nicht dringend)', '#2563eb'],
-        ['delegate', '3. Delegieren (Nicht wichtig & Dringend)', '#d97706'],
-        ['eliminate', '4. Eliminieren / Parken', '#64748b']
+        ['do', '1. Sofort tun (Wichtig & Dringend)', 'var(--q1)'],
+        ['schedule', '2. Terminieren (Wichtig & Nicht dringend)', 'var(--q2)'],
+        ['delegate', '3. Delegieren (Nicht wichtig & Dringend)', 'var(--q3)'],
+        ['eliminate', '4. Eliminieren / Parken', 'var(--q4)']
       ];
       document.getElementById('eisenhower-bars').innerHTML = qMeta.map(([k, lbl, col]) => {
         const w = qSum[k] || 0;
@@ -1401,10 +1722,10 @@
             <div class="week-col-header">
               <div style="display:flex;justify-content:space-between;align-items:center;">
                 <strong>KW ${kw} <span style="font-weight:400;color:var(--muted);font-size:12px;">(${dateRange})</span></strong>
-                <strong style="color:${isOver ? '#dc2626' : '#16a34a'};">${weekTotal.toFixed(1)}h (${pct}%)</strong>
+                <strong style="color:${isOver ? 'var(--q1)' : '#16a34a'};">${weekTotal.toFixed(1)}h (${pct}%)</strong>
               </div>
               <div class="week-cap-bar">
-                <div style="width:${Math.min(100, pct)}%;height:100%;background:${isOver ? '#dc2626' : '#16a34a'};"></div>
+                <div style="width:${Math.min(100, pct)}%;height:100%;background:${isOver ? 'var(--q1)' : '#16a34a'};"></div>
               </div>
             </div>
 
@@ -1434,10 +1755,10 @@
 
     function renderEisenhower() {
       const quads = [
-        ['do', '1. SOFORT TUN', 'Wichtig & Dringend', '#dc2626'],
-        ['schedule', '2. TERMINIEREN', 'Wichtig & Nicht dringend', '#2563eb'],
-        ['delegate', '3. DELEGIEREN', 'Nicht wichtig & Dringend', '#d97706'],
-        ['eliminate', '4. ELIMINIEREN / PARKEN', 'Nicht wichtig & Nicht dringend', '#64748b']
+        ['do', '1. SOFORT TUN', 'Wichtig & Dringend', 'var(--q1)'],
+        ['schedule', '2. TERMINIEREN', 'Wichtig & Nicht dringend', 'var(--q2)'],
+        ['delegate', '3. DELEGIEREN', 'Nicht wichtig & Dringend', 'var(--q3)'],
+        ['eliminate', '4. ELIMINIEREN / PARKEN', 'Nicht wichtig & Nicht dringend', 'var(--q4)']
       ];
       document.getElementById('eisenhower-board').innerHTML = quads.map(([key, title, sub, col]) => {
         const items = appState.tasks.filter(t => (t.eisenhower || 'schedule') === key);
@@ -1518,7 +1839,7 @@
       }
     }
 
-    /* --- MINDMAP WITH THEMATIC CLUSTERS --- */
+    /* --- DYNAMIC MINDMAP WITH THEMATIC CLUSTERS & SVG BEZIER LINES --- */
     function getClusterName(t) {
       const title = t.title || '';
       if (title.startsWith('Rekrutierung:') && title.includes('[Lead]')) return 'Rekrutierung – Lead (Direktführung)';
@@ -1545,72 +1866,179 @@
     }
 
     function renderMindmap() {
+      const useGrouping = document.getElementById('mm-group-toggle') ? document.getElementById('mm-group-toggle').checked : true;
+      const tCol = appState.theme || DEFAULT_THEME;
       const groups = [
-        { key: 'core', label: 'Core Job (ITSSV Führung)', color: '#334155' },
-        { key: 'gap_itssv', label: 'Lücke ITSSV (Offene Stellen)', color: '#d97706' },
-        { key: 'gap_orga', label: 'Lücke Orga / Nachbarteam (ITOFF)', color: '#dc2626' }
+        { key: 'core', label: 'Core Job (ITSSV Führung)', color: tCol.core, sub: 'Reguläre Führungs- & Steuerungsaufgaben' },
+        { key: 'gap_itssv', label: 'Lücke ITSSV (Offene Stellen)', color: tCol.itssv, sub: 'Kompensation unbesetzter Rollen im Team' },
+        { key: 'gap_orga', label: 'Lücke Orga / Nachbarteam (ITOFF)', color: tCol.orga, sub: 'Fehlende Rollen in Nachbarbereichen' }
       ];
+
+      const totalW = appState.tasks.reduce((a, t) => a + getWeeklyHours(t), 0);
+      const totalPct = Math.round((totalW / appState.weeklyCapacity) * 100);
+
+      const branchNodesHtml = [];
+      const leafGroupsHtml = [];
+
+      groups.forEach(g => {
+        const items = appState.tasks.filter(t => t.origin === g.key);
+        const sumW = items.reduce((a, t) => a + getWeeklyHours(t), 0);
+        const sumPct = Math.round((sumW / appState.weeklyCapacity) * 100);
+
+        branchNodesHtml.push(`
+          <div class="mm-branch-node" id="mm-branch-${g.key}" data-color="${g.color}" style="border-left-color:${g.color};">
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:${g.color};">${g.label}</div>
+            <div style="font-size:16px;font-weight:800;margin:3px 0;">${formatEffort(sumW)} <span style="font-size:12px;font-weight:500;color:var(--muted);">(${sumPct}%)</span></div>
+            <div style="font-size:11.5px;color:var(--muted);">${items.length} Aufgaben • ${g.sub}</div>
+          </div>
+        `);
+
+        // Build leaf nodes for this branch (either clustered or flat)
+        const leafCards = [];
+        if (useGrouping) {
+          const clusters = {};
+          const singles = [];
+          items.forEach(t => {
+            const cname = getClusterName(t);
+            if (cname) {
+              if (!clusters[cname]) clusters[cname] = [];
+              clusters[cname].push(t);
+            } else {
+              singles.push(t);
+            }
+          });
+
+          Object.entries(clusters).forEach(([cname, cItems]) => {
+            const cSum = cItems.reduce((a, t) => a + getWeeklyHours(t), 0);
+            const isOpen = !!openClusters[cname];
+            const safeCname = cname.replace(/'/g, "\'");
+            leafCards.push(`
+              <div class="mm-leaf-node mm-cluster" data-parent="${g.key}" data-color="${g.color}" onclick="toggleCluster('${safeCname}')">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                  <span><strong>${isOpen ? '▾' : '▸'} ${escapeHtml(cname)}</strong> <span style="color:var(--muted);font-size:11.5px;">(${cItems.length} Stellen/Aufgaben)</span></span>
+                  <strong style="color:${g.color};white-space:nowrap;">${formatEffort(cSum)}</strong>
+                </div>
+                ${isOpen ? `
+                  <div class="mm-sub-list" onclick="event.stopPropagation()">
+                    ${cItems.map(t => `
+                      <div class="mm-sub-item">
+                        <span>${escapeHtml(t.title)} <span style="color:var(--muted);">[${formatShortDue(t.dueDate)}]</span></span>
+                        <strong>${formatEffort(getWeeklyHours(t))}</strong>
+                      </div>`).join('')}
+                  </div>` : ''}
+              </div>
+            `);
+          });
+
+          singles.forEach(t => {
+            leafCards.push(`
+              <div class="mm-leaf-node" data-parent="${g.key}" data-color="${g.color}">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                  <span>${escapeHtml(t.title)} <span style="color:var(--muted);font-size:11px;">[${formatShortDue(t.dueDate)}]</span></span>
+                  <strong style="white-space:nowrap;">${formatEffort(getWeeklyHours(t))}</strong>
+                </div>
+              </div>
+            `);
+          });
+        } else {
+          items.forEach(t => {
+            leafCards.push(`
+              <div class="mm-leaf-node" data-parent="${g.key}" data-color="${g.color}">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                  <span>${escapeHtml(t.title)} <span style="color:var(--muted);font-size:11px;">[${formatShortDue(t.dueDate)}]</span></span>
+                  <strong style="white-space:nowrap;">${formatEffort(getWeeklyHours(t))}</strong>
+                </div>
+              </div>
+            `);
+          });
+        }
+
+        leafGroupsHtml.push(`<div class="mm-branch-group">${leafCards.join('')}</div>`);
+      });
+
       document.getElementById('mindmap-container').innerHTML = `
-        <div style="display:grid;grid-template-columns:220px 1fr;gap:24px;align-items:start;">
-          <div style="background:#0f172a;color:#fff;padding:18px;border-radius:12px;text-align:center;position:sticky;top:10px;">
-            <div style="font-size:12px;opacity:0.8;">Rolle & Gesamtlast</div>
-            <div style="font-size:17px;font-weight:800;margin:4px 0;">Teamleiter ITSSV</div>
-            <div style="font-size:13px;color:#fbbf24;font-weight:700;">${formatEffort(appState.tasks.reduce((a,t)=>a+getWeeklyHours(t),0))}</div>
+        <div class="mm-canvas" id="mm-canvas">
+          <svg class="mm-svg-layer" id="mm-svg"></svg>
+
+          <div class="mm-col">
+            <div class="mm-root-node" id="mm-root">
+              <div style="font-size:11px;opacity:0.8;text-transform:uppercase;letter-spacing:0.04em;">Führungsrolle</div>
+              <div style="font-size:17px;font-weight:800;margin:4px 0;">Teamleiter ITSSV</div>
+              <div style="font-size:13px;color:#fbbf24;font-weight:700;">${formatEffort(totalW)} (${totalPct}%)</div>
+              <div style="font-size:11px;opacity:0.85;margin-top:2px;">${appState.tasks.length} Aufgaben</div>
+            </div>
           </div>
-          <div style="display:grid;gap:14px;">
-            ${groups.map(g => {
-              const items = appState.tasks.filter(t => t.origin === g.key);
-              const sumW = items.reduce((a, t) => a + getWeeklyHours(t), 0);
 
-              const clusters = {};
-              const singles = [];
-              items.forEach(t => {
-                const cname = getClusterName(t);
-                if (cname) {
-                  if (!clusters[cname]) clusters[cname] = [];
-                  clusters[cname].push(t);
-                } else {
-                  singles.push(t);
-                }
-              });
-
-              const clusterHtml = Object.entries(clusters).map(([cname, cItems]) => {
-                const cSum = cItems.reduce((a, t) => a + getWeeklyHours(t), 0);
-                const isOpen = !!openClusters[cname];
-                const safeCname = cname.replace(/'/g, "\'");
-                return `
-                  <div class="cluster-box">
-                    <div class="cluster-header" onclick="toggleCluster('${safeCname}')">
-                      <span>${isOpen ? '▾' : '▸'} ${escapeHtml(cname)} <span style="color:var(--muted);font-weight:400;">(${cItems.length} Aufgaben)</span></span>
-                      <strong>${formatEffort(cSum)}</strong>
-                    </div>
-                    ${isOpen ? `
-                      <div class="cluster-items">
-                        ${cItems.map(t => `<span style="background:var(--bg);border:1px solid var(--border);padding:4px 8px;border-radius:6px;font-size:12px;">${escapeHtml(t.title)} <strong>(${formatEffort(getWeeklyHours(t))})</strong> <span style="color:var(--muted);font-size:11px;">[${formatShortDue(t.dueDate)}]</span></span>`).join('')}
-                      </div>` : ''}
-                  </div>`;
-              }).join('');
-
-              const singlesHtml = singles.length ? `
-                <div style="display:flex;flex-wrap:wrap;gap:6px;">
-                  ${singles.map(t => `<span style="background:#fff;border:1px solid var(--border);padding:5px 9px;border-radius:6px;font-size:12px;">${escapeHtml(t.title)} <strong>(${formatEffort(getWeeklyHours(t))})</strong> <span style="color:var(--muted);font-size:11px;">[${formatShortDue(t.dueDate)}]</span></span>`).join('')}
-                </div>` : '';
-
-              return `
-                <div style="border-left:4px solid ${g.color};background:var(--bg);padding:12px 14px;border-radius:8px;">
-                  <div style="font-weight:700;color:${g.color};margin-bottom:8px;display:flex;justify-content:space-between;">
-                    <span>${g.label} (${items.length})</span>
-                    <span>${formatEffort(sumW)}</span>
-                  </div>
-                  ${clusterHtml}
-                  ${singlesHtml}
-                </div>`;
-            }).join('')}
+          <div class="mm-col" style="justify-content:space-around;gap:28px;">
+            ${branchNodesHtml.join('')}
           </div>
-        </div>`;
+
+          <div class="mm-col" style="gap:20px;">
+            ${leafGroupsHtml.join('')}
+          </div>
+        </div>
+      `;
+
+      requestAnimationFrame(drawMindmapLines);
     }
 
-    /* --- 2 PRINT VARIANTS (STRICTLY 1 PAGE A4 EACH, INKL. END-TERMINE) --- */
+    function drawMindmapLines() {
+      const canvas = document.getElementById('mm-canvas');
+      const svg = document.getElementById('mm-svg');
+      const root = document.getElementById('mm-root');
+      if (!canvas || !svg || !root) return;
+
+      const cRect = canvas.getBoundingClientRect();
+      svg.setAttribute('viewBox', `0 0 ${cRect.width} ${cRect.height}`);
+      svg.innerHTML = '';
+
+      const rRect = root.getBoundingClientRect();
+      const startX = rRect.right - cRect.left;
+      const startY = rRect.top + rRect.height / 2 - cRect.top;
+
+      ['core', 'gap_itssv', 'gap_orga'].forEach(key => {
+        const branch = document.getElementById('mm-branch-' + key);
+        if (!branch) return;
+        const bRect = branch.getBoundingClientRect();
+        const bColor = branch.dataset.color || '#334155';
+        const bLeftX = bRect.left - cRect.left;
+        const bRightX = bRect.right - cRect.left;
+        const bMidY = bRect.top + bRect.height / 2 - cRect.top;
+
+        // Curve 1: Root -> Branch
+        const cp1X = startX + (bLeftX - startX) * 0.5;
+        const path1 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path1.setAttribute('d', `M ${startX} ${startY} C ${cp1X} ${startY}, ${cp1X} ${bMidY}, ${bLeftX} ${bMidY}`);
+        path1.setAttribute('fill', 'none');
+        path1.setAttribute('stroke', bColor);
+        path1.setAttribute('stroke-width', '2.8');
+        path1.setAttribute('stroke-opacity', '0.85');
+        svg.appendChild(path1);
+
+        // Curve 2: Branch -> Leaf / Cluster nodes
+        const leaves = canvas.querySelectorAll(`.mm-leaf-node[data-parent="${key}"]`);
+        leaves.forEach(leaf => {
+          const lRect = leaf.getBoundingClientRect();
+          const lLeftX = lRect.left - cRect.left;
+          const lMidY = lRect.top + lRect.height / 2 - cRect.top;
+          const cp2X = bRightX + (lLeftX - bRightX) * 0.5;
+
+          const path2 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          path2.setAttribute('d', `M ${bRightX} ${bMidY} C ${cp2X} ${bMidY}, ${cp2X} ${lMidY}, ${lLeftX} ${lMidY}`);
+          path2.setAttribute('fill', 'none');
+          path2.setAttribute('stroke', bColor);
+          path2.setAttribute('stroke-width', '1.6');
+          path2.setAttribute('stroke-opacity', '0.55');
+          svg.appendChild(path2);
+        });
+      });
+    }
+
+    window.addEventListener('resize', () => {
+      if (currentView === 'mindmap') drawMindmapLines();
+    });
+
+    /* --- 2 PRINT VARIANTS (STRICTLY 1 PAGE A4 EACH, INKL. END-TERMINE & FARBEN) --- */
     function shortenForPrint(title) {
       return title
         .replace(/^Rekrutierung:\s*/i, 'Rekr.: ')
@@ -1688,7 +2116,7 @@
         return `<span class="p-tag p-tag-core">Core</span>`;
       };
 
-      const renderPrintQuadrant = (title, sub, qKey, color, clusterRec) => {
+      const renderPrintQuadrant = (title, sub, qKey, colorVar, clusterRec) => {
         const items = buildQuadrantList(qKey, clusterRec);
         const sumW = items.reduce((a, i) => a + i.w, 0);
         const sumPct = Math.round((sumW / cap) * 100);
@@ -1701,7 +2129,7 @@
           : `<li style="color:#64748b;font-style:italic;">Keine Aufgaben zugeordnet</li>`;
 
         return `
-          <div class="p-quad" style="border-top:3px solid ${color};">
+          <div class="p-quad" style="border-top:3px solid ${colorVar};">
             <div class="p-q-title">
               <span>${title} <small style="font-weight:400;color:#475569;">(${sub})</small></span>
               <span>${fmtPrintVal(sumW)} (${sumPct}%)</span>
@@ -1745,27 +2173,27 @@
         <div class="p-kpis">
           <div class="p-kpi">
             <div style="font-size:6.6pt;color:#475569;text-transform:uppercase;">Gesamtauslastung</div>
-            <div style="font-size:10.2pt;font-weight:800;color:#dc2626;">${fmtPrintVal(totalW)} <span style="font-size:7.6pt;font-weight:500;">(${totalPct}%)</span></div>
+            <div style="font-size:10.2pt;font-weight:800;color:var(--q1);">${fmtPrintVal(totalW)} <span style="font-size:7.6pt;font-weight:500;">(${totalPct}%)</span></div>
           </div>
           <div class="p-kpi">
             <div style="font-size:6.6pt;color:#475569;text-transform:uppercase;">Regulärer Core Job</div>
-            <div style="font-size:10.2pt;font-weight:700;">${fmtPrintVal(coreW)} <span style="font-size:7.6pt;font-weight:500;">(${Math.round((coreW/cap)*100)}%)</span></div>
+            <div style="font-size:10.2pt;font-weight:700;color:var(--core);">${fmtPrintVal(coreW)} <span style="font-size:7.6pt;font-weight:500;">(${Math.round((coreW/cap)*100)}%)</span></div>
           </div>
           <div class="p-kpi">
-            <div style="font-size:6.6pt;color:#92400e;text-transform:uppercase;">Lücke ITSSV (Vakanzen)</div>
-            <div style="font-size:10.2pt;font-weight:700;color:#b45309;">${fmtPrintVal(itssvW)} <span style="font-size:7.6pt;font-weight:500;">(${Math.round((itssvW/cap)*100)}%)</span></div>
+            <div style="font-size:6.6pt;color:var(--itssv);text-transform:uppercase;">Lücke ITSSV (Vakanzen)</div>
+            <div style="font-size:10.2pt;font-weight:700;color:var(--itssv);">${fmtPrintVal(itssvW)} <span style="font-size:7.6pt;font-weight:500;">(${Math.round((itssvW/cap)*100)}%)</span></div>
           </div>
           <div class="p-kpi">
-            <div style="font-size:6.6pt;color:#991b1b;text-transform:uppercase;">Lücke Orga / ITOFF</div>
-            <div style="font-size:10.2pt;font-weight:700;color:#dc2626;">${fmtPrintVal(orgaW)} <span style="font-size:7.6pt;font-weight:500;">(${Math.round((orgaW/cap)*100)}%)</span></div>
+            <div style="font-size:6.6pt;color:var(--orga);text-transform:uppercase;">Lücke Orga / ITOFF</div>
+            <div style="font-size:10.2pt;font-weight:700;color:var(--orga);">${fmtPrintVal(orgaW)} <span style="font-size:7.6pt;font-weight:500;">(${Math.round((orgaW/cap)*100)}%)</span></div>
           </div>
         </div>
 
         <div class="p-matrix">
-          ${renderPrintQuadrant('1. SOFORT TUN (DO)', 'Wichtig & Dringend', 'do', '#dc2626', isBoss)}
-          ${renderPrintQuadrant('2. TERMINIEREN (SCHEDULE)', 'Wichtig & Nicht dringend', 'schedule', '#2563eb', isBoss)}
-          ${renderPrintQuadrant('3. DELEGIEREN (DELEGATE)', 'Nicht wichtig & Dringend', 'delegate', '#d97706', isBoss)}
-          ${renderPrintQuadrant('4. ELIMINIEREN / PARKEN', 'Nicht wichtig & Nicht dringend', 'eliminate', '#64748b', isBoss)}
+          ${renderPrintQuadrant('1. SOFORT TUN (DO)', 'Wichtig & Dringend', 'do', 'var(--q1)', isBoss)}
+          ${renderPrintQuadrant('2. TERMINIEREN (SCHEDULE)', 'Wichtig & Nicht dringend', 'schedule', 'var(--q2)', isBoss)}
+          ${renderPrintQuadrant('3. DELEGIEREN (DELEGATE)', 'Nicht wichtig & Dringend', 'delegate', 'var(--q3)', isBoss)}
+          ${renderPrintQuadrant('4. ELIMINIEREN / PARKEN', 'Nicht wichtig & Nicht dringend', 'eliminate', 'var(--q4)', isBoss)}
         </div>
 
         <div class="p-footer">${footerHtml}</div>
@@ -1981,6 +2409,11 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const localTheme = JSON.parse(localStorage.getItem(THEME_STORAGE_KEY) || 'null');
+        if (localTheme) applyTheme(localTheme);
+      } catch {}
+
       if (window.location.hash.startsWith('#guest=')) {
         switchAuthTab('guest');
         document.getElementById('guest-token-input').value = window.location.hash.slice(7);
