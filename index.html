@@ -35,10 +35,7 @@
       font-size: 14px;
       line-height: 1.45;
     }
-    button, input, select, textarea {
-      font-family: inherit;
-      font-size: 13px;
-    }
+    button, input, select, textarea { font-family: inherit; font-size: 13px; }
     .btn {
       display: inline-flex;
       align-items: center;
@@ -58,7 +55,7 @@
     .btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
     .btn-accent:hover { background: #1d4ed8; }
     .btn-danger { background: #dc2626; color: #fff; border-color: #dc2626; }
-    .btn-sm { padding: 5px 9px; font-size: 12px; }
+    .btn-sm { padding: 4px 8px; font-size: 12px; }
     .hidden { display: none !important; }
 
     /* Auth Screen */
@@ -72,7 +69,7 @@
     }
     .auth-card {
       width: 100%;
-      max-width: 460px;
+      max-width: 470px;
       background: var(--surface);
       border-radius: 14px;
       padding: 28px;
@@ -171,7 +168,7 @@
       flex-wrap: wrap;
       gap: 8px;
     }
-    .nav-tabs { display: flex; gap: 4px; }
+    .nav-tabs { display: flex; gap: 4px; flex-wrap: wrap; }
     .nav-tab {
       border: none;
       background: transparent;
@@ -184,7 +181,7 @@
     .nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
 
     /* Main Content */
-    .container { max-width: 1440px; margin: 0 auto; padding: 18px 20px; }
+    .container { max-width: 1480px; margin: 0 auto; padding: 18px 20px; }
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -215,6 +212,22 @@
     .badge-core { background: var(--core-bg); color: var(--core); }
     .badge-gap_itssv { background: var(--itssv-bg); color: var(--itssv); }
     .badge-gap_orga { background: var(--orga-bg); color: var(--orga); }
+
+    .due-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      white-space: nowrap;
+    }
+    .due-pill.urgent { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+    .due-pill.ongoing { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
 
     /* Table */
     table { width: 100%; border-collapse: collapse; }
@@ -250,6 +263,42 @@
     }
     .task-card.readonly { cursor: default; }
 
+    /* Weekly Plan View */
+    .week-plan-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .week-col {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .week-col.over-cap { border-top: 4px solid #dc2626; }
+    .week-col.ok-cap { border-top: 4px solid #16a34a; }
+    .week-col-header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+    .week-cap-bar {
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .week-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 9px;
+      font-size: 12px;
+    }
+
     /* Kanban */
     .kanban-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
     @media (max-width: 1000px) { .kanban-grid { grid-template-columns: 1fr 1fr; } }
@@ -268,7 +317,7 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       box-shadow: 0 10px 25px rgba(0,0,0,0.12);
-      min-width: 260px;
+      min-width: 270px;
       z-index: 50;
       padding: 6px;
     }
@@ -298,7 +347,7 @@
       background: var(--surface);
       border-radius: 14px;
       width: 100%;
-      max-width: 640px;
+      max-width: 650px;
       max-height: 90vh;
       overflow-y: auto;
       padding: 22px;
@@ -318,8 +367,8 @@
         display: block !important;
         width: 100%;
         color: #0f172a;
-        font-size: 8.2pt;
-        line-height: 1.24;
+        font-size: 8.1pt;
+        line-height: 1.23;
       }
       .p-header {
         display: flex;
@@ -356,7 +405,7 @@
       }
       .p-q-title {
         font-weight: 700;
-        font-size: 8.6pt;
+        font-size: 8.5pt;
         border-bottom: 1px solid #cbd5e1;
         padding-bottom: 2px;
         margin-bottom: 3px;
@@ -369,11 +418,11 @@
         justify-content: space-between;
         align-items: baseline;
         gap: 6px;
-        padding: 1.5px 0;
+        padding: 1.4px 0;
         border-bottom: 0.5px dotted #e2e8f0;
       }
       .p-tag {
-        font-size: 6.8pt;
+        font-size: 6.7pt;
         padding: 0 3px;
         border-radius: 2px;
         font-weight: 700;
@@ -383,12 +432,18 @@
       .p-tag-core { background: #e2e8f0 !important; color: #334155 !important; }
       .p-tag-itssv { background: #fef3c7 !important; color: #92400e !important; }
       .p-tag-orga { background: #fee2e2 !important; color: #991b1b !important; }
+      .p-due {
+        font-size: 6.8pt;
+        color: #1d4ed8;
+        font-weight: 600;
+        white-space: nowrap;
+      }
       .p-footer {
         margin-top: 6px;
         padding: 5px 7px;
         background: #f1f5f9 !important;
         border-left: 3px solid #0f172a;
-        font-size: 7.8pt;
+        font-size: 7.7pt;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
@@ -426,7 +481,7 @@
       <div id="auth-tab-guest" class="hidden">
         <p style="font-size:12px;color:var(--muted);margin-top:0;">Schreibgeschützter Zugang für Vorgesetzte (ohne Bearbeitungs-, KI-Sync- oder Tresor-Admin-Funktionen).</p>
         <div class="form-group">
-          <label>Gast-Link / Token einfügen (optional, falls nicht direkt per URL geöffnet)</label>
+          <label>Gast-Link / Token einfügen (falls nicht direkt per URL geöffnet)</label>
           <textarea id="guest-token-input" class="form-control" rows="2" placeholder="Gast-Zugangscode oder URL mit #guest=... einfügen"></textarea>
         </div>
         <div class="form-group">
@@ -443,7 +498,7 @@
           <input type="text" id="gh-login-repo" class="form-control" value="ergendoeper/myWorkDashboard" />
         </div>
         <div class="form-group">
-          <label>Dateipfad im Repo</label>
+          <label>Dateipfad im Repo (z. B. <code>vault-data.enc.json</code> oder <code>guest-view.enc.json</code>)</label>
           <input type="text" id="gh-login-path" class="form-control" value="vault-data.enc.json" />
         </div>
         <div class="form-group">
@@ -451,7 +506,7 @@
           <input type="password" id="gh-login-pat" class="form-control" placeholder="ghp_... / github_pat_..." />
         </div>
         <div class="form-group">
-          <label>Master-Passwort (oder Gast-Passwort)</label>
+          <label>Passwort (Master- oder Gast-Passwort)</label>
           <input type="password" id="gh-login-pw" class="form-control" placeholder="Passwort zum Entschlüsseln..." />
         </div>
         <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="loadFromGitHubLogin()">Aus GitHub laden & entsperren</button>
@@ -466,7 +521,7 @@
         <div class="form-group">
           <label>Start-Datensatz</label>
           <select id="create-seed" class="form-control">
-            <option value="full">Vollständiger ITSSV-Datensatz (alle 35 Aufgaben geladen)</option>
+            <option value="full">Vollständiger ITSSV-Datensatz (35 Aufgaben inkl. End-Terminen)</option>
             <option value="empty">Leerer Tresor</option>
           </select>
         </div>
@@ -484,7 +539,7 @@
         <span class="brand-badge">ITSSV</span>
         <div>
           <div style="font-weight:700;font-size:15px;">Kapazitäts- & Priorisierungs-Cockpit</div>
-          <div style="font-size:11px;color:var(--muted);">Wichtigkeit/Dringlichkeit & Aufgabenherkunft</div>
+          <div style="font-size:11px;color:var(--muted);">Wichtigkeit/Dringlichkeit, End-Termine & Wochenplanung</div>
         </div>
         <span id="guest-badge" class="guest-banner hidden">Gast-Modus (Nur Lesen)</span>
       </div>
@@ -511,26 +566,26 @@
           <div id="print-menu" class="dropdown-menu hidden">
             <button class="dropdown-item" onclick="printA4Report('boss')">
               <strong>1. Chef- & Priorisierungs-Ansicht</strong>
-              <div style="font-size:11px;color:var(--muted);">Management-Summary, Vakanz-Lücken & Eisenhower-Priorisierung (kompakt, 1× A4)</div>
+              <div style="font-size:11px;color:var(--muted);">Management-Summary, Vakanz-Lücken, End-Termine & Eisenhower (1× A4)</div>
             </button>
             <button class="dropdown-item" onclick="printA4Report('self')">
               <strong>2. Eigene Arbeits- & Fokus-Ansicht</strong>
-              <div style="font-size:11px;color:var(--muted);">Operative Steuerung, WIP-Fokus & Einzelaufgaben-Übersicht (1× A4)</div>
+              <div style="font-size:11px;color:var(--muted);">Operative Steuerung, Deadlines & Einzelaufgaben-Übersicht (1× A4)</div>
             </button>
           </div>
         </div>
 
         <!-- Gast-Zugang generieren (nur für Owner) -->
-        <button id="btn-guest-share" class="btn owner-only" onclick="openGuestModal()">👤 Gast-Zugang</button>
+        <button class="btn owner-only" onclick="openGuestModal()">👤 Gast-Zugang</button>
 
         <!-- KI-Sync (nur für Owner) -->
-        <button id="btn-ai-sync" class="btn owner-only" onclick="openAiSyncModal()">🤖 KI-Sync (JSON)</button>
+        <button class="btn owner-only" onclick="openAiSyncModal()">🤖 KI-Sync (JSON)</button>
 
         <!-- GitHub Sync (nur für Owner) -->
-        <button id="btn-gh-sync" class="btn owner-only" onclick="openGhModal()">☁️ GitHub Sync</button>
+        <button class="btn owner-only" onclick="openGhModal()">☁️ GitHub Sync</button>
 
         <!-- Neue Aufgabe (nur für Owner) -->
-        <button id="btn-new-task" class="btn btn-accent owner-only" onclick="openTaskModal()">+ Aufgabe</button>
+        <button class="btn btn-accent owner-only" onclick="openTaskModal()">+ Aufgabe</button>
 
         <!-- Sperren -->
         <button class="btn" onclick="lockVault()">🔒 Sperren</button>
@@ -540,6 +595,7 @@
     <nav class="nav-bar">
       <div class="nav-tabs">
         <button class="nav-tab active" data-view="dashboard" onclick="switchView('dashboard')">Management-Dashboard</button>
+        <button class="nav-tab" data-view="weekplan" onclick="switchView('weekplan')">📅 Wochen-Planung</button>
         <button class="nav-tab" data-view="eisenhower" onclick="switchView('eisenhower')">Eisenhower-Matrix</button>
         <button class="nav-tab" data-view="mindmap" onclick="switchView('mindmap')">Dynamische Mindmap</button>
         <button class="nav-tab" data-view="kanban" onclick="switchView('kanban')">Kanban (Einzelaufgaben)</button>
@@ -565,13 +621,20 @@
 
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
-            <h3 style="margin:0;font-size:15px;">Alle Aufgaben & Soll-Aufwände</h3>
-            <select id="filter-origin" class="form-control" style="width:auto;" onchange="renderAll()">
-              <option value="all">Alle Herkunfts-Kategorien</option>
-              <option value="core">Core Job (ITSSV Führung)</option>
-              <option value="gap_itssv">Lücke ITSSV (Offene Stellen)</option>
-              <option value="gap_orga">Lücke Orga / Nachbarteam (ITOFF)</option>
-            </select>
+            <h3 style="margin:0;font-size:15px;">Alle Aufgaben, Soll-Aufwände & Abschluss-Termine</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <select id="filter-origin" class="form-control" style="width:auto;" onchange="renderAll()">
+                <option value="all">Alle Herkunfts-Kategorien</option>
+                <option value="core">Core Job (ITSSV Führung)</option>
+                <option value="gap_itssv">Lücke ITSSV (Offene Stellen)</option>
+                <option value="gap_orga">Lücke Orga / Nachbarteam (ITOFF)</option>
+              </select>
+              <select id="sort-tasks" class="form-control" style="width:auto;" onchange="renderAll()">
+                <option value="default">Sortierung: Standard</option>
+                <option value="dueDate">Sortierung: End-Termin (nächste zuerst)</option>
+                <option value="effort">Sortierung: Aufwand (höchster zuerst)</option>
+              </select>
+            </div>
           </div>
           <div style="overflow-x:auto;">
             <table>
@@ -580,7 +643,7 @@
                   <th>Aufgabe</th>
                   <th>Herkunft</th>
                   <th>Eisenhower</th>
-                  <th>Typ / Status</th>
+                  <th>End-Termin / Abschluss</th>
                   <th>Soll-Aufwand</th>
                   <th class="owner-only">Aktion</th>
                 </tr>
@@ -591,17 +654,40 @@
         </div>
       </section>
 
-      <!-- VIEW 2: EISENHOWER -->
+      <!-- VIEW 2: WEEKLY PLAN -->
+      <section id="view-weekplan" class="hidden">
+        <div class="card" style="margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div>
+              <h3 style="margin:0;font-size:16px;">📅 Kapazitäts- & Wochenplan (Rollierende Wochenvorschau)</h3>
+              <p style="margin:3px 0 0;font-size:12px;color:var(--muted);">
+                Berücksichtigt automatisch <strong>End-Termine (Abschluss)</strong>, <strong>2-Wochen-Alternierungen</strong> (TCIT / Team-Tag A & B) sowie <strong>Aufwandssprünge ab 2027</strong> (WTO1/WTO2 steigen ab Jan. 2027 auf je 8.4h/Wo). Nach dem End-Termin fällt die Aufgabe automatisch aus der Wochenlast heraus.
+              </p>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <label style="font-size:12px;font-weight:600;color:var(--muted);">Horizont:</label>
+              <select id="week-horizon" class="form-control" style="width:auto;" onchange="renderWeekPlan()">
+                <option value="8">Nächste 8 Wochen</option>
+                <option value="12" selected>Nächste 12 Wochen (1 Quartal)</option>
+                <option value="26">Nächste 26 Wochen (Halbjahr)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="week-plan-grid" id="weekplan-board"></div>
+      </section>
+
+      <!-- VIEW 3: EISENHOWER -->
       <section id="view-eisenhower" class="hidden">
         <div class="eisenhower-grid" id="eisenhower-board"></div>
       </section>
 
-      <!-- VIEW 3: MINDMAP -->
+      <!-- VIEW 4: MINDMAP -->
       <section id="view-mindmap" class="hidden">
         <div class="mindmap-wrap" id="mindmap-container"></div>
       </section>
 
-      <!-- VIEW 4: KANBAN -->
+      <!-- VIEW 5: KANBAN -->
       <section id="view-kanban" class="hidden">
         <p style="margin-top:0;color:var(--muted);font-size:13px;">Zeigt ausschliesslich Einzelaufgaben & Projekte (wiederkehrende Regeltermine sind ausgeblendet).</p>
         <div class="kanban-grid" id="kanban-board"></div>
@@ -657,6 +743,16 @@
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
         <div class="form-group">
+          <label>Start-Termin (optional)</label>
+          <input type="date" id="edit-start-date" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label>End-Termin / Abschluss (leer = laufend)</label>
+          <input type="date" id="edit-due-date" class="form-control" />
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="form-group">
           <label>Aufgabentyp</label>
           <select id="edit-type" class="form-control">
             <option value="project">Projekt / Einzelaufgabe (im Kanban)</option>
@@ -689,7 +785,7 @@
     <div class="modal">
       <h3 style="margin-top:0;">👤 Schreibgeschützten Gast-Zugang für Vorgesetzten generieren</h3>
       <p style="font-size:13px;color:var(--muted);">
-        Hiermit wird eine eigene, <strong>AES-GCM-256 verschlüsselte Read-Only-Kopie</strong> deiner aktuellen Aufgaben erzeugt – garantiert <strong>ohne</strong> dein Master-Passwort und <strong>ohne</strong> deinen GitHub-Token. Dein Chef kann alles ansehen, filtern und drucken, aber nichts ändern.
+        Erzeugt eine eigene, <strong>AES-GCM-256 verschlüsselte Read-Only-Kopie</strong> deiner Aufgaben (inkl. End-Terminen & Wochenplan) – garantiert <strong>ohne</strong> dein Master-Passwort und <strong>ohne</strong> deinen GitHub-Token.
       </p>
       <div class="form-group">
         <label>Gast-Passwort für deinen Vorgesetzten festlegen</label>
@@ -705,7 +801,6 @@
         </div>
         <div class="form-group" style="margin-bottom:0;">
           <label>Option B: Verschlüsselte Gast-Datei (<code>guest-view.enc.json</code>) ins GitHub-Repo laden</label>
-          <p style="font-size:11px;color:var(--muted);margin:2px 0 6px;">Falls dein Vorgesetzter über den Login-Tab „Aus GitHub“ zugreift, kannst du diese schreibgeschützte Datei direkt als <code>guest-view.enc.json</code> ins Repo pushen.</p>
           <button class="btn btn-sm btn-primary" onclick="pushGuestFileToGitHub()">Als guest-view.enc.json auf GitHub speichern</button>
           <button class="btn btn-sm" onclick="downloadGuestFile()">Lokal herunterladen</button>
         </div>
@@ -766,7 +861,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'itssv_encrypted_vault_v2';
+    const STORAGE_KEY = 'itssv_encrypted_vault_v3';
     let masterPassword = null;
     let isGuestMode = false;
     let displayUnit = 'week'; // DEFAULT: Std/Woche
@@ -780,50 +875,46 @@
     };
 
     const SEED_TASKS = [
-      {"id": "tcit-fm-01", "title": "Führungsmeeting TCIT", "description": "Montags 14:00-17:00 Uhr, im 2-Wochen-Takt (alternierend zum Führungsworkshop TCIT).", "origin": "core", "eisenhower": "schedule", "effortValue": 3, "effortPeriod": "2Wochen", "type": "recurring", "kanbanStatus": "in_progress"},
-      {"id": "tcit-fw-02", "title": "Führungsworkshop TCIT", "description": "Montags 14:00-17:00 Uhr, im 2-Wochen-Takt (alternierend zum Führungsmeeting TCIT).", "origin": "core", "eisenhower": "schedule", "effortValue": 3, "effortPeriod": "2Wochen", "type": "recurring", "kanbanStatus": "in_progress"},
-      {"id": "itssv-tt-a-03", "title": "ITSSV Team-Tag (Tactical & Breakouts)", "description": "Donnerstags (Woche A): 10:00-11:50 Tactical Meeting + 13:00-14:50 Tactical Breakouts.", "origin": "core", "eisenhower": "schedule", "effortValue": 3.75, "effortPeriod": "2Wochen", "type": "recurring", "kanbanStatus": "in_progress"},
-      {"id": "itssv-tt-b-04", "title": "ITSSV Team-Tag (Gruppenmeeting & Arbeit am System)", "description": "Donnerstags (Woche B): 10:00-11:50 Gruppenmeeting + 13:00-14:50 Gruppenmeeting / Arbeit am System.", "origin": "core", "eisenhower": "schedule", "effortValue": 3.75, "effortPeriod": "2Wochen", "type": "recurring", "kanbanStatus": "in_progress"},
-      {"id": "core-fl2-05", "title": "Flight-Level 2 Planung (Quartal)", "description": "Quartalsweise strategische Planung, Kapazitätsabgleich und Board-Vorbereitung.", "origin": "core", "eisenhower": "schedule", "effortValue": 16, "effortPeriod": "Quartal", "type": "project", "kanbanStatus": "in_progress"},
-      {"id": "core-1on1-06", "title": "Team-Mitglieder-Syncs (11 Interne + 8 Externe)", "description": "Reguläre 1:1s und Führungs-Syncs für aktuell 11 interne Mitarbeitende und 8 externe Mitarbeitende auf der langen Werkbank.", "origin": "core", "eisenhower": "schedule", "effortValue": 7.5, "effortPeriod": "Woche", "type": "recurring", "kanbanStatus": "in_progress"},
-      {"id": "core-boss-sync-24", "title": "Wöchentlicher Sync mit Chef (Fragen & Priorisierung)", "description": "30 Min. pro Woche für die Klärung der wichtigsten Fragen, Eskalationen und laufenden Priorisierungen.", "origin": "core", "eisenhower": "do", "effortValue": 0.5, "effortPeriod": "Woche", "type": "recurring", "kanbanStatus": "in_progress"},
-      {"id": "rec-nr-18", "title": "Rekrutierung: Scrum Master (Nr. 18) [Stv.: Roman]", "description": "Delegiert an Roman (Aufbauschritt 2026 Nr. 18).", "origin": "core", "eisenhower": "schedule", "effortValue": 21.5, "effortPeriod": "Quartal", "type": "project", "kanbanStatus": "in_progress"},
-      {"id": "rec-nr-140", "title": "Rekrutierung: Scrum Master (Nr. 140) [Stv.: Roman]", "description": "Delegiert an Roman (Aufbauschritt 2026 Nr. 140, 2. Stelle).", "origin": "core", "eisenhower": "schedule", "effortValue": 21.5, "effortPeriod": "Quartal", "type": "project", "kanbanStatus": "in_progress"},
-      {"id": "rec-nr-141", "title": "Rekrutierung: Test / Quality Manager Senior (Nr. 141) [Stv.: Elli]", "description": "Delegiert an Elli (Aufbauschritt 2026 Nr. 141).", "origin": "core", "eisenhower": "schedule", "effortValue": 21.5, "effortPeriod": "Quartal", "type": "project", "kanbanStatus": "in_progress"},
-      {"id": "rec-nr-142", "title": "Rekrutierung: Test / Quality Manager Senior (Nr. 142) [Stv.: Elli]", "description": "Delegiert an Elli (Aufbauschritt 2026 Nr. 142, 2. Stelle).", "origin": "core", "eisenhower": "schedule", "effortValue": 21.5, "effortPeriod": "Quartal", "type": "project", "kanbanStatus": "in_progress"},
-      {"id": "rec-nr-106", "title": "Rekrutierung: Lead Test Manager (Nr. 106) [Stv.: Elli]", "description": "Delegiert an Elli (Aufbauschritt 2026 Nr. 106).", "origin": "core", "eisenhower": "schedule", "effortValue": 21.5, "effortPeriod": "Quartal", "type": "project", "kanbanStatus": "in_progress"},
-      {"id": "rec-nr-25", "title": "Rekrutierung: Test / Quality Manager Junior (Nr. 25) [Stv.: Elli]", "description": "Delegiert an Elli (Aufbauschritt 2026 Nr. 25).", "origin": "core", "eisenhower": "schedule", "effortValue": 21.5, "effortPeriod": "Quartal", "type": "project", "kanbanStatus": "in_progress"},
-      {"id": "rec-nr-143", "title": "Rekrutierung: Quality Compliance Manager (Nr. 143) [Lead]", "description": "Lead-Rekrutierung (Aufbauschritt 2026 Nr. 143).", "origin": "core", "eisenhower": "do", "effortValue": 38, "effortPeriod": "Quartal", "type": "project", "kanbanStatus": "in_progress"},
-      {"id": "rec-nr-146", "title": "Rekrutierung: ICT-Testmanager/in (Nr. 146) [Stv.: Elli]", "description": "Delegiert an Elli (Aufbauschritt 2026 Nr. 146).", "origin": "core", "eisenhower": "schedule", "effortValue": 21.5, "effortPeriod": "Quartal", "type": "project", "kanbanStatus": "in_progress"},
-      {"id": "rec-nr-147", "title": "Rekrutierung: ICT-Testmanager/in (Nr. 147) [Stv.: Elli]", "description": "Delegiert an Elli (Aufbauschritt 2026 Nr. 147, 2. Stelle).", "origin": "core", "eisenhower": "schedule", "effortValue": 21.5, "effortPeriod": "Quartal", "type": "project", "kanbanStatus": "in_progress"},
-      {"id": "rec-nr-145", "title": "Rekrutierung: ICT-Wirtschaftsinformatiker/in (Nr. 145) [Lead]", "description": "Lead-Rekrutierung (Aufbauschritt 2026 Nr. 145).", "origin": "core", "eisenhower": "do", "effortValue": 38, "effortPeriod": "Quartal", "type": "project", "kanbanStatus": "in_progress"},
-      {"id": "rec-nr-148", "title": "Rekrutierung: ICT-Wirtschaftsinformatiker/in (Nr. 148) [Lead]", "description": "Lead-Rekrutierung (Aufbauschritt 2026 Nr. 148, 2. Stelle).", "origin": "core", "eisenhower": "do", "effortValue": 38, "effortPeriod": "Quartal", "type": "project", "kanbanStatus": "in_progress"},
-      {"id": "rec-iam-wehrle", "title": "Rekrutierung: Product Manager IAM (Nachrekrutierung B. Wehrle) [Lead]", "description": "Lead-Rekrutierung (Nachrekrutierung Beni Wehrle).", "origin": "core", "eisenhower": "do", "effortValue": 38, "effortPeriod": "Quartal", "type": "project", "kanbanStatus": "in_progress"},
-      {"id": "gap-itssv-09", "title": "Kommissarische Führung / Aufgaben offene Stellen ITSSV", "description": "Operative & fachliche Übernahme von Aufgaben unbesetzter Stellen innerhalb ITSSV.", "origin": "gap_itssv", "eisenhower": "delegate", "effortValue": 10, "effortPeriod": "Woche", "type": "recurring", "kanbanStatus": "in_progress"},
-      {"id": "gap-itoff-10", "title": "SSV-Architektur & Abstimmung (Lücke ITOFF)", "description": "Architekt für SSV in ITOFF besprochen, aber noch nicht ausgeschrieben - kommissarische Wahrnehmung.", "origin": "gap_orga", "eisenhower": "do", "effortValue": 8, "effortPeriod": "Woche", "type": "project", "kanbanStatus": "blocked"},
-      {"id": "core-mod-11", "title": "Manager on Duty (MoD)", "description": "1x pro Monat für eine Woche im Turnus (~2h) + jedes 4. Mal Einsatz von 2 ganzen Tagen.", "origin": "core", "eisenhower": "do", "effortValue": 6.2, "effortPeriod": "Monat", "type": "recurring", "kanbanStatus": "in_progress"},
-      {"id": "core-iom-iam-12", "title": "Initiativen-Owner IOM: IAM-ALV Future", "description": "Interim Operating Model Initiative: mind. 0.5 AT/Woche + alle 3 Wochen 1 AT.", "origin": "core", "eisenhower": "schedule", "effortValue": 5.6, "effortPeriod": "Woche", "type": "project", "kanbanStatus": "in_progress"},
-      {"id": "core-iom-ki-13", "title": "Initiativen-Owner IOM: Impact von KI auf die Arbeitsweisen", "description": "Interim Operating Model Initiative: mind. 0.5 AT/Woche + alle 3 Wochen 1 AT.", "origin": "core", "eisenhower": "schedule", "effortValue": 5.6, "effortPeriod": "Woche", "type": "project", "kanbanStatus": "in_progress"},
-      {"id": "core-wto1-ki-14", "title": "Owner WTO1 Ausschreibung KI (4 Lose)", "description": "Publikation bis Ende Jahr (0.5 AT/Woche; ab 2027 mind. 1 AT/Woche bis Sept. 2027).", "origin": "core", "eisenhower": "do", "effortValue": 4.2, "effortPeriod": "Woche", "type": "project", "kanbanStatus": "in_progress"},
-      {"id": "core-wto2-ki-15", "title": "Owner WTO2 Ausschreibung KI (2 Lose)", "description": "Publikation bis Ende Jahr (0.5 AT/Woche; ab 2027 mind. 1 AT/Woche bis Sept. 2027).", "origin": "core", "eisenhower": "do", "effortValue": 4.2, "effortPeriod": "Woche", "type": "project", "kanbanStatus": "in_progress"},
-      {"id": "core-ki-sb-16", "title": "Owner KI Schnellboot-Initiative & KI-Lernumgebung", "description": "0.5 Arbeitstage alle 2 Wochen für Steuerung Schnellboot-Initiative und KI-Lernumgebung.", "origin": "core", "eisenhower": "schedule", "effortValue": 4.2, "effortPeriod": "2Wochen", "type": "recurring", "kanbanStatus": "in_progress"},
-      {"id": "core-wto-los5-17", "title": "WTO Transformation Los 5 (Anbieterselektion)", "description": "Intensive Anbieterselektion bis Ende Jahr (Restaufwand ca. 40 Stunden).", "origin": "core", "eisenhower": "do", "effortValue": 40, "effortPeriod": "Quartal", "type": "project", "kanbanStatus": "in_progress"},
-      {"id": "gap-arch-itssv-18", "title": "Ad-interim Architekt IT-SSV (alle IT-Systeme)", "description": "Kommissarische Wahrnehmung der Architektur-Verantwortung für alle IT-Systeme in IT-SSV (0.5 AT/Woche).", "origin": "gap_orga", "eisenhower": "do", "effortValue": 4.2, "effortPeriod": "Woche", "type": "recurring", "kanbanStatus": "in_progress"},
-      {"id": "gap-solarch-itssv-25", "title": "Kompensationsarbeit: ITSSV Solution-Architekt (alle Systeme)", "description": "Solution-Architektur, Schnittstellen- und Systemdesign für alle ITSSV-Systeme (Lücke Nachbarteam).", "origin": "gap_orga", "eisenhower": "do", "effortValue": 6, "effortPeriod": "Woche", "type": "recurring", "kanbanStatus": "in_progress"},
-      {"id": "gap-sysspec-19", "title": "Ersatz Systemspezialisten (CI/CD, Signavio/LeanIX, e2e Obs., KI-Gov.)", "description": "Kommissarische Abdeckung von 4 unbesetzten Spezialistenrollen bis zur Rekrutierung.", "origin": "gap_itssv", "eisenhower": "delegate", "effortValue": 8, "effortPeriod": "Woche", "type": "recurring", "kanbanStatus": "in_progress"},
-      {"id": "gap-rec-6ki-20", "title": "Vorbereitung Ausschreibung 6 neue KI-Stellen", "description": "Stellenprofile, ActaNova-Anträge und Ausschreibungsvorbereitung für 6 kommende KI-Stellen.", "origin": "core", "eisenhower": "schedule", "effortValue": 18, "effortPeriod": "Quartal", "type": "project", "kanbanStatus": "backlog"},
-      {"id": "core-avam-21", "title": "Projekt AVAM / AVAM-DMS Übernahme", "description": "Mitarbeit im Übernahmeprojekt AVAM / AVAM-DMS (0.5 AT/Woche).", "origin": "core", "eisenhower": "schedule", "effortValue": 4.2, "effortPeriod": "Woche", "type": "project", "kanbanStatus": "in_progress"},
-      {"id": "core-toolsel-22", "title": "Selektion: IAM-Plattform, Testing-Tools & Collaboration-Stack", "description": "Verantwortung für die drei parallelen System-/Tool-Evaluationen.", "origin": "core", "eisenhower": "schedule", "effortValue": 6, "effortPeriod": "Woche", "type": "project", "kanbanStatus": "in_progress"},
-      {"id": "gap-instana-23", "title": "Einführung e2e Observability-System (IBM Instana)", "description": "Verantwortung für Einführung IBM Instana (solange Observability-Spezialist unbesetzt).", "origin": "gap_itssv", "eisenhower": "do", "effortValue": 4, "effortPeriod": "Woche", "type": "project", "kanbanStatus": "in_progress"}
+      {"id": "tcit-fm-01", "title": "Führungsmeeting TCIT", "description": "Montags 14:00-17:00 Uhr, im 2-Wochen-Takt (alternierend zum Führungsworkshop TCIT).", "origin": "core", "eisenhower": "schedule", "effortValue": 3, "effortPeriod": "2Wochen", "type": "recurring", "kanbanStatus": "in_progress", "startDate": "", "dueDate": ""},
+      {"id": "tcit-fw-02", "title": "Führungsworkshop TCIT", "description": "Montags 14:00-17:00 Uhr, im 2-Wochen-Takt (alternierend zum Führungsmeeting TCIT).", "origin": "core", "eisenhower": "schedule", "effortValue": 3, "effortPeriod": "2Wochen", "type": "recurring", "kanbanStatus": "in_progress", "startDate": "", "dueDate": ""},
+      {"id": "itssv-tt-a-03", "title": "ITSSV Team-Tag (Tactical & Breakouts)", "description": "Donnerstags (Woche A): 10:00-11:50 Tactical Meeting + 13:00-14:50 Tactical Breakouts.", "origin": "core", "eisenhower": "schedule", "effortValue": 3.75, "effortPeriod": "2Wochen", "type": "recurring", "kanbanStatus": "in_progress", "startDate": "", "dueDate": ""},
+      {"id": "itssv-tt-b-04", "title": "ITSSV Team-Tag (Gruppenmeeting & Arbeit am System)", "description": "Donnerstags (Woche B): 10:00-11:50 Gruppenmeeting + 13:00-14:50 Gruppenmeeting / Arbeit am System.", "origin": "core", "eisenhower": "schedule", "effortValue": 3.75, "effortPeriod": "2Wochen", "type": "recurring", "kanbanStatus": "in_progress", "startDate": "", "dueDate": ""},
+      {"id": "core-fl2-05", "title": "Flight-Level 2 Planung (Quartal)", "description": "Quartalsweise strategische Planung, Kapazitätsabgleich und Board-Vorbereitung.", "origin": "core", "eisenhower": "schedule", "effortValue": 16, "effortPeriod": "Quartal", "type": "project", "kanbanStatus": "in_progress", "startDate": "", "dueDate": "2027-03-31"},
+      {"id": "core-1on1-06", "title": "Team-Mitglieder-Syncs (11 Interne + 8 Externe)", "description": "Reguläre 1:1s und Führungs-Syncs für aktuell 11 interne Mitarbeitende und 8 externe Mitarbeitende auf der langen Werkbank.", "origin": "core", "eisenhower": "schedule", "effortValue": 7.5, "effortPeriod": "Woche", "type": "recurring", "kanbanStatus": "in_progress", "startDate": "", "dueDate": ""},
+      {"id": "core-boss-sync-24", "title": "Wöchentlicher Sync mit Chef (Fragen & Priorisierung)", "description": "30 Min. pro Woche für die Klärung der wichtigsten Fragen, Eskalationen und laufenden Priorisierungen.", "origin": "core", "eisenhower": "do", "effortValue": 0.5, "effortPeriod": "Woche", "type": "recurring", "kanbanStatus": "in_progress", "startDate": "", "dueDate": ""},
+      {"id": "rec-nr-18", "title": "Rekrutierung: Scrum Master (Nr. 18) [Stv.: Roman]", "description": "Delegiert an Roman (Aufbauschritt 2026 Nr. 18).", "origin": "core", "eisenhower": "schedule", "effortValue": 21.5, "effortPeriod": "Quartal", "type": "project", "kanbanStatus": "in_progress", "startDate": "", "dueDate": "2027-02-28"},
+      {"id": "rec-nr-140", "title": "Rekrutierung: Scrum Master (Nr. 140) [Stv.: Roman]", "description": "Delegiert an Roman (Aufbauschritt 2026 Nr. 140, 2. Stelle).", "origin": "core", "eisenhower": "schedule", "effortValue": 21.5, "effortPeriod": "Quartal", "type": "project", "kanbanStatus": "in_progress", "startDate": "", "dueDate": "2027-02-28"},
+      {"id": "rec-nr-141", "title": "Rekrutierung: Test / Quality Manager Senior (Nr. 141) [Stv.: Elli]", "description": "Delegiert an Elli (Aufbauschritt 2026 Nr. 141).", "origin": "core", "eisenhower": "schedule", "effortValue": 21.5, "effortPeriod": "Quartal", "type": "project", "kanbanStatus": "in_progress", "startDate": "", "dueDate": "2027-02-28"},
+      {"id": "rec-nr-142", "title": "Rekrutierung: Test / Quality Manager Senior (Nr. 142) [Stv.: Elli]", "description": "Delegiert an Elli (Aufbauschritt 2026 Nr. 142, 2. Stelle).", "origin": "core", "eisenhower": "schedule", "effortValue": 21.5, "effortPeriod": "Quartal", "type": "project", "kanbanStatus": "in_progress", "startDate": "", "dueDate": "2027-02-28"},
+      {"id": "rec-nr-106", "title": "Rekrutierung: Lead Test Manager (Nr. 106) [Stv.: Elli]", "description": "Delegiert an Elli (Aufbauschritt 2026 Nr. 106).", "origin": "core", "eisenhower": "schedule", "effortValue": 21.5, "effortPeriod": "Quartal", "type": "project", "kanbanStatus": "in_progress", "startDate": "", "dueDate": "2027-02-28"},
+      {"id": "rec-nr-25", "title": "Rekrutierung: Test / Quality Manager Junior (Nr. 25) [Stv.: Elli]", "description": "Delegiert an Elli (Aufbauschritt 2026 Nr. 25).", "origin": "core", "eisenhower": "schedule", "effortValue": 21.5, "effortPeriod": "Quartal", "type": "project", "kanbanStatus": "in_progress", "startDate": "", "dueDate": "2027-02-28"},
+      {"id": "rec-nr-143", "title": "Rekrutierung: Quality Compliance Manager (Nr. 143) [Lead]", "description": "Lead-Rekrutierung (Aufbauschritt 2026 Nr. 143).", "origin": "core", "eisenhower": "do", "effortValue": 38, "effortPeriod": "Quartal", "type": "project", "kanbanStatus": "in_progress", "startDate": "", "dueDate": "2027-02-28"},
+      {"id": "rec-nr-146", "title": "Rekrutierung: ICT-Testmanager/in (Nr. 146) [Stv.: Elli]", "description": "Delegiert an Elli (Aufbauschritt 2026 Nr. 146).", "origin": "core", "eisenhower": "schedule", "effortValue": 21.5, "effortPeriod": "Quartal", "type": "project", "kanbanStatus": "in_progress", "startDate": "", "dueDate": "2027-02-28"},
+      {"id": "rec-nr-147", "title": "Rekrutierung: ICT-Testmanager/in (Nr. 147) [Stv.: Elli]", "description": "Delegiert an Elli (Aufbauschritt 2026 Nr. 147, 2. Stelle).", "origin": "core", "eisenhower": "schedule", "effortValue": 21.5, "effortPeriod": "Quartal", "type": "project", "kanbanStatus": "in_progress", "startDate": "", "dueDate": "2027-02-28"},
+      {"id": "rec-nr-145", "title": "Rekrutierung: ICT-Wirtschaftsinformatiker/in (Nr. 145) [Lead]", "description": "Lead-Rekrutierung (Aufbauschritt 2026 Nr. 145).", "origin": "core", "eisenhower": "do", "effortValue": 38, "effortPeriod": "Quartal", "type": "project", "kanbanStatus": "in_progress", "startDate": "", "dueDate": "2027-02-28"},
+      {"id": "rec-nr-148", "title": "Rekrutierung: ICT-Wirtschaftsinformatiker/in (Nr. 148) [Lead]", "description": "Lead-Rekrutierung (Aufbauschritt 2026 Nr. 148, 2. Stelle).", "origin": "core", "eisenhower": "do", "effortValue": 38, "effortPeriod": "Quartal", "type": "project", "kanbanStatus": "in_progress", "startDate": "", "dueDate": "2027-02-28"},
+      {"id": "rec-iam-wehrle", "title": "Rekrutierung: Product Manager IAM (Nachrekrutierung B. Wehrle) [Lead]", "description": "Lead-Rekrutierung (Nachrekrutierung Beni Wehrle).", "origin": "core", "eisenhower": "do", "effortValue": 38, "effortPeriod": "Quartal", "type": "project", "kanbanStatus": "in_progress", "startDate": "", "dueDate": "2027-02-28"},
+      {"id": "gap-itssv-09", "title": "Kommissarische Führung / Aufgaben offene Stellen ITSSV", "description": "Operative & fachliche Übernahme von Aufgaben unbesetzter Stellen innerhalb ITSSV.", "origin": "gap_itssv", "eisenhower": "delegate", "effortValue": 10, "effortPeriod": "Woche", "type": "recurring", "kanbanStatus": "in_progress", "startDate": "", "dueDate": "2027-03-31"},
+      {"id": "gap-itoff-10", "title": "SSV-Architektur & Abstimmung (Lücke ITOFF)", "description": "Architekt für SSV in ITOFF besprochen, aber noch nicht ausgeschrieben - kommissarische Wahrnehmung.", "origin": "gap_orga", "eisenhower": "do", "effortValue": 8, "effortPeriod": "Woche", "type": "project", "kanbanStatus": "blocked", "startDate": "", "dueDate": "2027-06-30"},
+      {"id": "core-mod-11", "title": "Manager on Duty (MoD)", "description": "1x pro Monat für eine Woche im Turnus (~2h) + jedes 4. Mal Einsatz von 2 ganzen Tagen.", "origin": "core", "eisenhower": "do", "effortValue": 6.2, "effortPeriod": "Monat", "type": "recurring", "kanbanStatus": "in_progress", "startDate": "", "dueDate": ""},
+      {"id": "core-iom-iam-12", "title": "Initiativen-Owner IOM: IAM-ALV Future", "description": "Interim Operating Model Initiative: mind. 0.5 AT/Woche + alle 3 Wochen 1 AT.", "origin": "core", "eisenhower": "schedule", "effortValue": 5.6, "effortPeriod": "Woche", "type": "project", "kanbanStatus": "in_progress", "startDate": "", "dueDate": "2027-06-30"},
+      {"id": "core-iom-ki-13", "title": "Initiativen-Owner IOM: Impact von KI auf die Arbeitsweisen", "description": "Interim Operating Model Initiative: mind. 0.5 AT/Woche + alle 3 Wochen 1 AT.", "origin": "core", "eisenhower": "schedule", "effortValue": 5.6, "effortPeriod": "Woche", "type": "project", "kanbanStatus": "in_progress", "startDate": "", "dueDate": "2027-06-30"},
+      {"id": "core-wto1-ki-14", "title": "Owner WTO1 Ausschreibung KI (4 Lose)", "description": "Publikation bis Ende 2026 (4.2h/Woche); ab Jan. 2027 bis Sept. 2027 mind. 1 AT (8.4h/Woche).", "origin": "core", "eisenhower": "do", "effortValue": 4.2, "effortPeriod": "Woche", "type": "project", "kanbanStatus": "in_progress", "startDate": "", "dueDate": "2027-09-30", "effort2027": 8.4},
+      {"id": "core-wto2-ki-15", "title": "Owner WTO2 Ausschreibung KI (2 Lose)", "description": "Publikation bis Ende 2026 (4.2h/Woche); ab Jan. 2027 bis Sept. 2027 mind. 1 AT (8.4h/Woche).", "origin": "core", "eisenhower": "do", "effortValue": 4.2, "effortPeriod": "Woche", "type": "project", "kanbanStatus": "in_progress", "startDate": "", "dueDate": "2027-09-30", "effort2027": 8.4},
+      {"id": "core-ki-sb-16", "title": "Owner KI Schnellboot-Initiative & KI-Lernumgebung", "description": "0.5 Arbeitstage alle 2 Wochen für Steuerung Schnellboot-Initiative und KI-Lernumgebung.", "origin": "core", "eisenhower": "schedule", "effortValue": 4.2, "effortPeriod": "2Wochen", "type": "recurring", "kanbanStatus": "in_progress", "startDate": "", "dueDate": ""},
+      {"id": "core-wto-los5-17", "title": "WTO Transformation Los 5 (Anbieterselektion)", "description": "Intensive Anbieterselektion bis Ende Jahr (Restaufwand ca. 40 Stunden).", "origin": "core", "eisenhower": "do", "effortValue": 40, "effortPeriod": "Quartal", "type": "project", "kanbanStatus": "in_progress", "startDate": "", "dueDate": "2026-12-31"},
+      {"id": "gap-arch-itssv-18", "title": "Ad-interim Architekt IT-SSV (alle IT-Systeme)", "description": "Kommissarische Wahrnehmung der Architektur-Verantwortung für alle IT-Systeme in IT-SSV (0.5 AT/Woche).", "origin": "gap_orga", "eisenhower": "do", "effortValue": 4.2, "effortPeriod": "Woche", "type": "recurring", "kanbanStatus": "in_progress", "startDate": "", "dueDate": "2027-06-30"},
+      {"id": "gap-solarch-itssv-25", "title": "Kompensationsarbeit: ITSSV Solution-Architekt (alle Systeme)", "description": "Solution-Architektur, Schnittstellen- und Systemdesign für alle ITSSV-Systeme (Lücke Nachbarteam).", "origin": "gap_orga", "eisenhower": "do", "effortValue": 6, "effortPeriod": "Woche", "type": "recurring", "kanbanStatus": "in_progress", "startDate": "", "dueDate": "2027-06-30"},
+      {"id": "gap-sysspec-19", "title": "Ersatz Systemspezialisten (CI/CD, Signavio/LeanIX, e2e Obs., KI-Gov.)", "description": "Kommissarische Abdeckung von 4 unbesetzten Spezialistenrollen bis zur Rekrutierung.", "origin": "gap_itssv", "eisenhower": "delegate", "effortValue": 8, "effortPeriod": "Woche", "type": "recurring", "kanbanStatus": "in_progress", "startDate": "", "dueDate": "2027-04-30"},
+      {"id": "gap-rec-6ki-20", "title": "Vorbereitung Ausschreibung 6 neue KI-Stellen", "description": "Stellenprofile, ActaNova-Anträge und Ausschreibungsvorbereitung für 6 kommende KI-Stellen.", "origin": "core", "eisenhower": "schedule", "effortValue": 18, "effortPeriod": "Quartal", "type": "project", "kanbanStatus": "backlog", "startDate": "", "dueDate": "2027-01-31"},
+      {"id": "core-avam-21", "title": "Projekt AVAM / AVAM-DMS Übernahme", "description": "Mitarbeit im Übernahmeprojekt AVAM / AVAM-DMS (0.5 AT/Woche).", "origin": "core", "eisenhower": "schedule", "effortValue": 4.2, "effortPeriod": "Woche", "type": "project", "kanbanStatus": "in_progress", "startDate": "", "dueDate": "2027-06-30"},
+      {"id": "core-toolsel-22", "title": "Selektion: IAM-Plattform, Testing-Tools & Collaboration-Stack", "description": "Verantwortung für die drei parallelen System-/Tool-Evaluationen.", "origin": "core", "eisenhower": "schedule", "effortValue": 6, "effortPeriod": "Woche", "type": "project", "kanbanStatus": "in_progress", "startDate": "", "dueDate": "2027-03-31"},
+      {"id": "gap-instana-23", "title": "Einführung e2e Observability-System (IBM Instana)", "description": "Verantwortung für Einführung IBM Instana (solange Observability-Spezialist unbesetzt).", "origin": "gap_itssv", "eisenhower": "do", "effortValue": 4, "effortPeriod": "Woche", "type": "project", "kanbanStatus": "in_progress", "startDate": "", "dueDate": "2027-03-31"}
     ];
 
     /* --- CRYPTO HELPERS (AES-GCM 256 + PBKDF2) --- */
-    function bufToB64(buf) {
-      return btoa(String.fromCharCode(...new Uint8Array(buf)));
-    }
-    function b64ToBuf(b64) {
-      return Uint8Array.from(atob(b64), c => c.charCodeAt(0));
-    }
+    function bufToB64(buf) { return btoa(String.fromCharCode(...new Uint8Array(buf))); }
+    function b64ToBuf(b64) { return Uint8Array.from(atob(b64), c => c.charCodeAt(0)); }
     async function deriveKey(password, salt) {
       const enc = new TextEncoder();
       const keyMat = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
@@ -841,7 +932,7 @@
       const key = await deriveKey(password, salt);
       const data = new TextEncoder().encode(JSON.stringify(obj));
       const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, data);
-      return { v: 2, salt: bufToB64(salt), iv: bufToB64(iv), ciphertext: bufToB64(cipher) };
+      return { v: 3, salt: bufToB64(salt), iv: bufToB64(iv), ciphertext: bufToB64(cipher) };
     }
     async function decryptPayload(bundle, password) {
       const salt = b64ToBuf(bundle.salt);
@@ -928,9 +1019,7 @@
     async function unlockGuestAccess() {
       const pw = document.getElementById('guest-pw').value;
       let tokenStr = document.getElementById('guest-token-input').value.trim();
-      if (tokenStr.includes('#guest=')) {
-        tokenStr = tokenStr.split('#guest=')[1];
-      }
+      if (tokenStr.includes('#guest=')) tokenStr = tokenStr.split('#guest=')[1];
       if (!tokenStr) {
         document.getElementById('auth-msg').textContent = 'Bitte den Gast-Link / Zugangscode einfügen.';
         return;
@@ -941,7 +1030,7 @@
         masterPassword = null;
         enterApp(data, true);
       } catch (e) {
-        document.getElementById('auth-msg').textContent = 'Gast-Zugang konnte nicht entschlüsselt werden (Passwort oder Code prüfen).';
+        document.getElementById('auth-msg').textContent = 'Gast-Zugang konnte nicht entschlüsselt werden.';
       }
     }
 
@@ -955,7 +1044,7 @@
       document.getElementById('auth-screen').classList.remove('hidden');
     }
 
-    /* --- GUEST GENERATOR FOR SUPERVISOR --- */
+    /* --- GUEST GENERATOR --- */
     function openGuestModal() {
       document.getElementById('guest-result').classList.add('hidden');
       document.getElementById('guest-modal').classList.remove('hidden');
@@ -963,11 +1052,7 @@
 
     async function generateGuestAccess() {
       const gPw = document.getElementById('gen-guest-pw').value.trim();
-      if (!gPw || gPw.length < 4) {
-        alert('Bitte ein Gast-Passwort (mind. 4 Zeichen) eingeben.');
-        return;
-      }
-      // Strip all sensitive owner fields (PAT, GitHub config) before encrypting
+      if (!gPw || gPw.length < 4) return alert('Bitte ein Gast-Passwort (mind. 4 Zeichen) eingeben.');
       const sanitizedState = {
         role: 'guest_readonly',
         generatedAt: new Date().toISOString(),
@@ -994,40 +1079,58 @@
       if (!latestGuestBundle) return;
       const repo = document.getElementById('gh-repo').value.trim();
       const pat = document.getElementById('gh-pat').value.trim();
-      if (!repo || !pat) {
-        alert('Bitte unter GitHub Sync zuerst Repo und Personal Access Token hinterlegen.');
-        return;
-      }
+      if (!repo || !pat) return alert('Bitte unter GitHub Sync zuerst Repo und PAT hinterlegen.');
       try {
         await uploadFileToGitHub(repo, 'guest-view.enc.json', pat, JSON.stringify(latestGuestBundle, null, 2), 'Update read-only guest view');
-        alert('Schreibgeschützte Datei guest-view.enc.json erfolgreich ins Repository hochgeladen!');
+        alert('Datei guest-view.enc.json erfolgreich auf GitHub gespeichert!');
       } catch (e) {
         alert('Fehler beim GitHub-Upload: ' + e.message);
       }
     }
 
-    /* --- EFFORT CALCULATIONS (DEFAULT: STD/WOCHE) --- */
-    function getWeeklyHours(task) {
-      const val = Number(task.effortValue ?? task.hours ?? 0);
+    /* --- EFFORT & DATE HELPERS --- */
+    function getWeeklyHours(task, targetDate = null) {
+      let val = Number(task.effortValue ?? task.hours ?? 0);
       const p = (task.effortPeriod ?? task.period ?? 'Woche').toLowerCase();
+
+      // Optionaler Aufwandssprung ab 2027 (z.B. WTO1/WTO2 nach Publikation)
+      if (targetDate && targetDate.getFullYear() >= 2027 && task.effort2027) {
+        val = Number(task.effort2027);
+        return val;
+      }
+
       if (p === 'woche' || p === 'week') return val;
       if (p === '2wochen' || p === 'biweekly') return val / 2;
       if (p === 'monat' || p === 'month') return val / 4.33;
       if (p === 'quartal' || p === 'quarter') return val / 13;
       return val;
     }
-    function getMonthlyHours(task) {
-      return getWeeklyHours(task) * 4.33;
-    }
+
     function formatEffort(weeklyHours) {
       if (displayUnit === 'week') return weeklyHours.toFixed(1) + ' Std./Wo';
       if (displayUnit === 'month') return (weeklyHours * 4.33).toFixed(1) + ' Std./Mt.';
-      const pct = (weeklyHours / appState.weeklyCapacity) * 100;
-      return pct.toFixed(1) + '%';
+      return ((weeklyHours / appState.weeklyCapacity) * 100).toFixed(1) + '%';
     }
+
     function formatPeriodLabel(p) {
       const map = { 'Woche': 'Std./Woche', '2Wochen': 'Std./2 Wo.', 'Monat': 'Std./Monat', 'Quartal': 'Std./Quartal' };
       return map[p] || p;
+    }
+
+    function formatDueDateBadge(dueDateStr) {
+      if (!dueDateStr) return `<span class="due-pill ongoing">Laufend / Unbefristet</span>`;
+      const d = new Date(dueDateStr + 'T00:00:00');
+      const now = new Date();
+      const diffDays = Math.ceil((d - now) / (1000 * 60 * 60 * 24));
+      const formatted = d.toLocaleDateString('de-CH');
+      const isUrgent = diffDays <= 31;
+      return `<span class="due-pill ${isUrgent ? 'urgent' : ''}">Bis ${formatted}</span>`;
+    }
+
+    function formatShortDue(dueDateStr) {
+      if (!dueDateStr) return 'laufend';
+      const d = new Date(dueDateStr + 'T00:00:00');
+      return 'bis ' + d.toLocaleDateString('de-CH', { day: '2-digit', month: '2-digit', year: '2-digit' });
     }
 
     function setDisplayUnit(u) {
@@ -1047,7 +1150,7 @@
     /* --- NAVIGATION & RENDERING --- */
     function switchView(v) {
       currentView = v;
-      ['dashboard', 'eisenhower', 'mindmap', 'kanban'].forEach(id => {
+      ['dashboard', 'weekplan', 'eisenhower', 'mindmap', 'kanban'].forEach(id => {
         document.getElementById('view-' + id).classList.toggle('hidden', id !== v);
       });
       document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.view === v));
@@ -1056,6 +1159,7 @@
 
     function renderAll() {
       renderDashboard();
+      if (currentView === 'weekplan') renderWeekPlan();
       if (currentView === 'eisenhower') renderEisenhower();
       if (currentView === 'mindmap') renderMindmap();
       if (currentView === 'kanban') renderKanban();
@@ -1083,6 +1187,7 @@
       const qSum = { do: 0, schedule: 0, delegate: 0, eliminate: 0 };
 
       appState.tasks.forEach(t => {
+        if (t.kanbanStatus === 'done') return;
         const w = getWeeklyHours(t);
         totalW += w;
         if (t.origin === 'gap_itssv') itssvW += w;
@@ -1096,7 +1201,7 @@
 
       document.getElementById('kpi-container').innerHTML = `
         <div class="card">
-          <div class="kpi-label">Gesamtauslastung</div>
+          <div class="kpi-label">Aktive Gesamtauslastung</div>
           <div class="kpi-val" style="color:${totalPct > 100 ? '#dc2626' : '#0f172a'};">${formatEffort(totalW)}</div>
           <div class="kpi-sub">${totalPct}% von ${cap}h/Woche (${(totalW * 4.33).toFixed(0)}h/Monat)</div>
         </div>
@@ -1117,7 +1222,6 @@
         </div>
       `;
 
-      // Origin horizontal stacked bar
       const safeTot = Math.max(totalW, 0.1);
       document.getElementById('origin-chart').innerHTML = `
         <div style="height:24px;border-radius:8px;overflow:hidden;display:flex;background:#e2e8f0;margin:12px 0;">
@@ -1132,7 +1236,6 @@
         </div>
       `;
 
-      // Eisenhower bars
       const qMeta = [
         ['do', '1. Sofort tun (Wichtig & Dringend)', '#dc2626'],
         ['schedule', '2. Terminieren (Wichtig & Nicht dringend)', '#2563eb'],
@@ -1153,9 +1256,20 @@
           </div>`;
       }).join('');
 
-      // Table
       const filter = document.getElementById('filter-origin').value;
-      const filtered = appState.tasks.filter(t => filter === 'all' || t.origin === filter);
+      const sortBy = document.getElementById('sort-tasks').value;
+      let filtered = appState.tasks.filter(t => filter === 'all' || t.origin === filter);
+
+      if (sortBy === 'dueDate') {
+        filtered = [...filtered].sort((a, b) => {
+          const da = a.dueDate || '9999-12-31';
+          const db = b.dueDate || '9999-12-31';
+          return da.localeCompare(db);
+        });
+      } else if (sortBy === 'effort') {
+        filtered = [...filtered].sort((a, b) => getWeeklyHours(b) - getWeeklyHours(a));
+      }
+
       document.getElementById('tasks-table-body').innerHTML = filtered.map(t => {
         const w = getWeeklyHours(t);
         return `
@@ -1166,7 +1280,7 @@
             </td>
             <td><span class="badge badge-${t.origin}">${originLabel(t.origin)}</span></td>
             <td style="font-size:12px;">${eisenhowerLabel(t.eisenhower)}</td>
-            <td style="font-size:12px;">${t.type === 'project' ? 'Projekt (' + t.kanbanStatus + ')' : 'Daueraufgabe'}</td>
+            <td>${formatDueDateBadge(t.dueDate)}</td>
             <td style="white-space:nowrap;">
               <strong>${formatEffort(w)}</strong>
               <div style="font-size:11px;color:var(--muted);">(${t.effortValue} ${formatPeriodLabel(t.effortPeriod)})</div>
@@ -1177,6 +1291,117 @@
             </td>
           </tr>`;
       }).join('');
+    }
+
+    /* --- WEEKLY PLAN VIEW (WOCHENPLANUNG) --- */
+    function getISOWeek(date) {
+      const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+      const dayNum = d.getUTCDay() || 7;
+      d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+      return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+    }
+
+    function getMondayOfCurrentWeek() {
+      const now = new Date();
+      const day = now.getDay() || 7;
+      const mon = new Date(now);
+      mon.setHours(0, 0, 0, 0);
+      mon.setDate(now.getDate() - day + 1);
+      return mon;
+    }
+
+    function renderWeekPlan() {
+      const horizon = parseInt(document.getElementById('week-horizon').value, 10) || 12;
+      const cap = appState.weeklyCapacity;
+      const baseMonday = getMondayOfCurrentWeek();
+      const colsHtml = [];
+
+      for (let wIdx = 0; wIdx < horizon; wIdx++) {
+        const weekStart = new Date(baseMonday);
+        weekStart.setDate(baseMonday.getDate() + wIdx * 7);
+        const weekEnd = new Date(weekStart);
+        weekEnd.setDate(weekStart.getDate() + 6);
+
+        const kw = getISOWeek(weekStart);
+        const dateRange = `${weekStart.toLocaleDateString('de-CH', { day: '2-digit', month: '2-digit' })} – ${weekEnd.toLocaleDateString('de-CH', { day: '2-digit', month: '2-digit', year: '2-digit' })}`;
+
+        // Aktive Aufgaben in dieser Kalenderwoche ermitteln
+        const activeItems = [];
+        let weekTotal = 0;
+
+        appState.tasks.forEach(t => {
+          if (t.kanbanStatus === 'done') return;
+          if (t.startDate) {
+            const sd = new Date(t.startDate + 'T00:00:00');
+            if (sd > weekEnd) return;
+          }
+          if (t.dueDate) {
+            const dd = new Date(t.dueDate + 'T23:59:59');
+            if (dd < weekStart) return; // Abgeschlossen vor dieser Woche!
+          }
+
+          // Alternierende 2-Wochen-Gefässe realistisch abbilden
+          let h = getWeeklyHours(t, weekStart);
+          const p = (t.effortPeriod || '').toLowerCase();
+          if (p === '2wochen' || p === 'biweekly') {
+            const isEvenWeek = (kw % 2 === 0);
+            if (t.id === 'tcit-fm-01' || t.id === 'itssv-tt-a-03') {
+              h = isEvenWeek ? Number(t.effortValue) : 0;
+            } else if (t.id === 'tcit-fw-02' || t.id === 'itssv-tt-b-04') {
+              h = !isEvenWeek ? Number(t.effortValue) : 0;
+            }
+          }
+
+          if (h > 0) {
+            weekTotal += h;
+            activeItems.push({ task: t, hours: h });
+          }
+        });
+
+        activeItems.sort((a, b) => b.hours - a.hours);
+        const pct = Math.round((weekTotal / cap) * 100);
+        const isOver = weekTotal > cap;
+
+        // Top 6 direkt sichtbar + Rest zusammengefasst für übersichtliche Wochenkarten
+        const topItems = activeItems.slice(0, 7);
+        const restItems = activeItems.slice(7);
+        const restSum = restItems.reduce((a, x) => a + x.hours, 0);
+
+        colsHtml.push(`
+          <div class="week-col ${isOver ? 'over-cap' : 'ok-cap'}">
+            <div class="week-col-header">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong>KW ${kw} <span style="font-weight:400;color:var(--muted);font-size:12px;">(${dateRange})</span></strong>
+                <strong style="color:${isOver ? '#dc2626' : '#16a34a'};">${weekTotal.toFixed(1)}h (${pct}%)</strong>
+              </div>
+              <div class="week-cap-bar">
+                <div style="width:${Math.min(100, pct)}%;height:100%;background:${isOver ? '#dc2626' : '#16a34a'};"></div>
+              </div>
+            </div>
+
+            ${topItems.map(({ task, hours }) => `
+              <div class="week-item">
+                <div style="display:flex;justify-content:space-between;gap:6px;">
+                  <span style="font-weight:600;">${escapeHtml(shortenForPrint(task.title))}</span>
+                  <strong style="white-space:nowrap;">${hours.toFixed(1)}h</strong>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:3px;">
+                  <span class="badge badge-${task.origin}" style="font-size:10px;padding:1px 5px;">${task.origin === 'gap_itssv' ? 'ITSSV' : (task.origin === 'gap_orga' ? 'Orga' : 'Core')}</span>
+                  <span style="font-size:10px;color:var(--muted);">${formatShortDue(task.dueDate)}</span>
+                </div>
+              </div>`).join('')}
+
+            ${restItems.length > 0 ? `
+              <div style="font-size:11px;color:var(--muted);padding:5px 8px;background:var(--surface-2);border-radius:6px;display:flex;justify-content:space-between;">
+                <span>+ ${restItems.length} weitere Aufgaben</span>
+                <strong>${restSum.toFixed(1)}h</strong>
+              </div>` : ''}
+          </div>
+        `);
+      }
+
+      document.getElementById('weekplan-board').innerHTML = colsHtml.join('');
     }
 
     function renderEisenhower() {
@@ -1201,8 +1426,11 @@
                   <strong style="font-size:13px;">${escapeHtml(t.title)}</strong>
                   <span style="font-weight:700;white-space:nowrap;">${formatEffort(getWeeklyHours(t))}</span>
                 </div>
-                <div style="margin-top:4px;display:flex;justify-content:space-between;align-items:center;">
-                  <span class="badge badge-${t.origin}">${originLabel(t.origin)}</span>
+                <div style="margin-top:4px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;">
+                  <div style="display:flex;gap:4px;align-items:center;">
+                    <span class="badge badge-${t.origin}">${originLabel(t.origin)}</span>
+                    <span style="font-size:11px;color:var(--muted);">${formatShortDue(t.dueDate)}</span>
+                  </div>
                   ${!isGuestMode ? `<button class="btn btn-sm" onclick="openTaskModal('${t.id}')">Edit</button>` : ''}
                 </div>
               </div>`).join('')}
@@ -1244,6 +1472,7 @@
                 <div style="font-weight:600;font-size:13px;">${escapeHtml(t.title)}</div>
                 <div style="margin-top:5px;display:flex;justify-content:space-between;align-items:center;">
                   <span class="badge badge-${t.origin}">${originLabel(t.origin)}</span>
+                  <span style="font-size:11px;color:var(--muted);">${formatShortDue(t.dueDate)}</span>
                   <strong style="font-size:12px;">${formatEffort(getWeeklyHours(t))}</strong>
                 </div>
               </div>`).join('')}
@@ -1285,7 +1514,7 @@
                     <span>${formatEffort(sumW)}</span>
                   </div>
                   <div style="display:flex;flex-wrap:wrap;gap:6px;">
-                    ${items.map(t => `<span style="background:#fff;border:1px solid var(--border);padding:4px 8px;border-radius:6px;font-size:12px;">${escapeHtml(t.title)} <strong>(${formatEffort(getWeeklyHours(t))})</strong></span>`).join('')}
+                    ${items.map(t => `<span style="background:#fff;border:1px solid var(--border);padding:4px 8px;border-radius:6px;font-size:12px;">${escapeHtml(t.title)} <strong>(${formatEffort(getWeeklyHours(t))})</strong> <span style="color:var(--muted);font-size:11px;">[${formatShortDue(t.dueDate)}]</span></span>`).join('')}
                   </div>
                 </div>`;
             }).join('')}
@@ -1293,7 +1522,7 @@
         </div>`;
     }
 
-    /* --- 2 PRINT VARIANTS (STRICTLY 1 PAGE A4 EACH) --- */
+    /* --- 2 PRINT VARIANTS (STRICTLY 1 PAGE A4 EACH, INKL. END-TERMINE) --- */
     function shortenForPrint(title) {
       return title
         .replace(/^Rekrutierung:\s*/i, 'Rekr.: ')
@@ -1310,6 +1539,7 @@
       let totalW = 0, coreW = 0, itssvW = 0, orgaW = 0;
 
       appState.tasks.forEach(t => {
+        if (t.kanbanStatus === 'done') return;
         const w = getWeeklyHours(t);
         totalW += w;
         if (t.origin === 'gap_itssv') itssvW += w;
@@ -1324,7 +1554,7 @@
       };
 
       const buildQuadrantList = (qKey, clusterRecruitments) => {
-        const qTasks = appState.tasks.filter(t => (t.eisenhower || 'schedule') === qKey);
+        const qTasks = appState.tasks.filter(t => t.kanbanStatus !== 'done' && (t.eisenhower || 'schedule') === qKey);
         const rows = [];
         let leadRecCount = 0, leadRecW = 0;
         let delRecCount = 0, delRecW = 0;
@@ -1340,8 +1570,7 @@
               title: shortenForPrint(t.title),
               w,
               origin: t.origin,
-              status: t.kanbanStatus,
-              type: t.type
+              dueDate: t.dueDate
             });
           }
         });
@@ -1351,8 +1580,7 @@
             title: `Rekrutierung Lead (${leadRecCount} Stellen: QCM, 2× WI, PM IAM)`,
             w: leadRecW,
             origin: 'core',
-            status: 'in_progress',
-            type: 'project'
+            dueDate: '2027-02-28'
           });
         }
         if (delRecCount > 0) {
@@ -1360,16 +1588,15 @@
             title: `Rekrutierung Delegiert (${delRecCount} Stellen via Roman/Elli)`,
             w: delRecW,
             origin: 'core',
-            status: 'in_progress',
-            type: 'project'
+            dueDate: '2027-02-28'
           });
         }
         return rows.sort((a, b) => b.w - a.w);
       };
 
       const originBadgeHtml = (o) => {
-        if (o === 'gap_itssv') return `<span class="p-tag p-tag-itssv">Lücke ITSSV</span>`;
-        if (o === 'gap_orga') return `<span class="p-tag p-tag-orga">Lücke Orga</span>`;
+        if (o === 'gap_itssv') return `<span class="p-tag p-tag-itssv">ITSSV</span>`;
+        if (o === 'gap_orga') return `<span class="p-tag p-tag-orga">Orga</span>`;
         return `<span class="p-tag p-tag-core">Core</span>`;
       };
 
@@ -1380,7 +1607,7 @@
         const htmlItems = items.length
           ? items.map(i => `
               <li>
-                <span>${originBadgeHtml(i.origin)} ${escapeHtml(i.title)}</span>
+                <span>${originBadgeHtml(i.origin)} ${escapeHtml(i.title)} <span class="p-due">[${formatShortDue(i.dueDate)}]</span></span>
                 <strong style="white-space:nowrap;">${fmtPrintVal(i.w)} <span style="font-weight:400;color:#64748b;">(${Math.round((i.w/cap)*100)}%)</span></strong>
               </li>`).join('')
           : `<li style="color:#64748b;font-style:italic;">Keine Aufgaben zugeordnet</li>`;
@@ -1402,47 +1629,47 @@
 
       const isBoss = (variant === 'boss');
       const reportTitle = isBoss
-        ? 'Management-Report: Kapazität & Priorisierung ITSSV (Chef-Sync)'
-        : 'Persönliche Arbeits- & Fokus-Übersicht ITSSV (Operative Steuerung)';
+        ? 'Management-Report: Kapazität, Priorisierung & End-Termine ITSSV'
+        : 'Persönliche Arbeits- & Wochenfokus-Übersicht ITSSV';
       const reportSub = isBoss
-        ? `Basis: ${cap}h/Woche • Fokus: Vakanz-Kompensation & Eisenhower-Priorisierung`
-        : `Basis: ${cap}h/Woche • Fokus: Eigene Wochenstruktur, WIP & Deadlines`;
+        ? `Basis: ${cap}h/Woche • Fokus: Vakanz-Kompensation, Abschluss-Meilensteine & Eisenhower-Priorisierung`
+        : `Basis: ${cap}h/Woche • Fokus: Eigene Wochenstruktur, Abschluss-Termine & WIP-Schutz`;
 
       const footerHtml = isBoss
         ? `<strong>Entscheidungs- & Priorisierungsbedarf (Chef-Sync):</strong>
            Gesamtlast liegt bei <strong>${totalPct}%</strong> (${fmtPrintVal(totalW)}). Davon entfallen <strong>${fmtPrintVal(gapW)} (${gapPct}%)</strong> auf unbesetzte Rollen (ITSSV & ITOFF-Architektur).
-           In Q3 (<em>Delegieren</em>) binden kommissarische Spezialistenrollen <strong>${fmtPrintVal(itssvW)}</strong>, da Vakanzen noch offen sind.
-           <strong>Antrag:</strong> Entlastung bei Architektur-/Spezialisten-Kompensation sowie verbindliche Priorisierung der Jahresend-Ziele (WTO & Lead-Rekrutierungen).`
+           Nach Abschluss WTO Los 5 (31.12.26) steigen WTO1/WTO2 ab Jan. 2027 auf je 8.4h/Wo.
+           <strong>Antrag:</strong> Entlastung bei Architektur-/Spezialisten-Kompensation sowie Priorisierung der Q1/Q2-Abschlüsse.`
         : `<strong>Eigener Wochen- & Fokus-Leitfaden:</strong>
            Regeltermine & Team-Syncs binden fix <strong>${fmtPrintVal(coreW)}</strong>.
-           <strong>Top-Fokus Q1 (Sofort tun):</strong> Jahresend-Deadlines WTO1/WTO2/Los 5, 4 Lead-Rekrutierungen & IBM Instana schützen.
-           <strong>Schutzregel Q2/Q3:</strong> Operative Feuerwehr aus Q3 (Spezialisten-Ersatz) strikt timeboxen, damit Strategie (IOM / Flight-Level 2) nicht verdrängt wird.`;
+           <strong>Nächste Abschluss-Meilensteine:</strong> WTO Los 5 (31.12.26), 6 KI-Stellen-Ausschreibung (31.01.27), 12 Rekrutierungen (28.02.27).
+           <strong>Schutzregel Q2/Q3:</strong> Operative Feuerwehr aus Q3 strikt timeboxen, damit Strategie (IOM / Flight-Level 2) geschützt bleibt.`;
 
       document.getElementById('print-sheet').innerHTML = `
         <div class="p-header">
           <div>
-            <div style="font-size:12.5pt;font-weight:800;">${reportTitle}</div>
-            <div style="font-size:7.8pt;color:#475569;">${reportSub}</div>
+            <div style="font-size:12pt;font-weight:800;">${reportTitle}</div>
+            <div style="font-size:7.6pt;color:#475569;">${reportSub}</div>
           </div>
-          <div style="font-size:7.8pt;color:#475569;">Stand: ${today}</div>
+          <div style="font-size:7.6pt;color:#475569;">Stand: ${today}</div>
         </div>
 
         <div class="p-kpis">
           <div class="p-kpi">
-            <div style="font-size:6.8pt;color:#475569;text-transform:uppercase;">Gesamtauslastung</div>
-            <div style="font-size:10.5pt;font-weight:800;color:#dc2626;">${fmtPrintVal(totalW)} <span style="font-size:7.8pt;font-weight:500;">(${totalPct}%)</span></div>
+            <div style="font-size:6.6pt;color:#475569;text-transform:uppercase;">Gesamtauslastung</div>
+            <div style="font-size:10.2pt;font-weight:800;color:#dc2626;">${fmtPrintVal(totalW)} <span style="font-size:7.6pt;font-weight:500;">(${totalPct}%)</span></div>
           </div>
           <div class="p-kpi">
-            <div style="font-size:6.8pt;color:#475569;text-transform:uppercase;">Regulärer Core Job</div>
-            <div style="font-size:10.5pt;font-weight:700;">${fmtPrintVal(coreW)} <span style="font-size:7.8pt;font-weight:500;">(${Math.round((coreW/cap)*100)}%)</span></div>
+            <div style="font-size:6.6pt;color:#475569;text-transform:uppercase;">Regulärer Core Job</div>
+            <div style="font-size:10.2pt;font-weight:700;">${fmtPrintVal(coreW)} <span style="font-size:7.6pt;font-weight:500;">(${Math.round((coreW/cap)*100)}%)</span></div>
           </div>
           <div class="p-kpi">
-            <div style="font-size:6.8pt;color:#92400e;text-transform:uppercase;">Lücke ITSSV (Vakanzen)</div>
-            <div style="font-size:10.5pt;font-weight:700;color:#b45309;">${fmtPrintVal(itssvW)} <span style="font-size:7.8pt;font-weight:500;">(${Math.round((itssvW/cap)*100)}%)</span></div>
+            <div style="font-size:6.6pt;color:#92400e;text-transform:uppercase;">Lücke ITSSV (Vakanzen)</div>
+            <div style="font-size:10.2pt;font-weight:700;color:#b45309;">${fmtPrintVal(itssvW)} <span style="font-size:7.6pt;font-weight:500;">(${Math.round((itssvW/cap)*100)}%)</span></div>
           </div>
           <div class="p-kpi">
-            <div style="font-size:6.8pt;color:#991b1b;text-transform:uppercase;">Lücke Orga / ITOFF</div>
-            <div style="font-size:10.5pt;font-weight:700;color:#dc2626;">${fmtPrintVal(orgaW)} <span style="font-size:7.8pt;font-weight:500;">(${Math.round((orgaW/cap)*100)}%)</span></div>
+            <div style="font-size:6.6pt;color:#991b1b;text-transform:uppercase;">Lücke Orga / ITOFF</div>
+            <div style="font-size:10.2pt;font-weight:700;color:#dc2626;">${fmtPrintVal(orgaW)} <span style="font-size:7.6pt;font-weight:500;">(${Math.round((orgaW/cap)*100)}%)</span></div>
           </div>
         </div>
 
@@ -1470,6 +1697,8 @@
       document.getElementById('edit-eisenhower').value = t ? t.eisenhower : 'schedule';
       document.getElementById('edit-effort-val').value = t ? t.effortValue : 2;
       document.getElementById('edit-effort-period').value = t ? t.effortPeriod : 'Woche';
+      document.getElementById('edit-start-date').value = t ? (t.startDate || '') : '';
+      document.getElementById('edit-due-date').value = t ? (t.dueDate || '') : '';
       document.getElementById('edit-type').value = t ? t.type : 'project';
       document.getElementById('edit-status').value = t ? t.kanbanStatus : 'in_progress';
       document.getElementById('edit-desc').value = t ? (t.description || '') : '';
@@ -1479,13 +1708,17 @@
     async function saveTaskModal() {
       if (isGuestMode) return;
       const id = document.getElementById('edit-task-id').value;
+      const existing = id ? appState.tasks.find(x => x.id === id) : {};
       const obj = {
+        ...existing,
         id: id || 'task-' + Date.now(),
         title: document.getElementById('edit-title').value.trim(),
         origin: document.getElementById('edit-origin').value,
         eisenhower: document.getElementById('edit-eisenhower').value,
         effortValue: parseFloat(document.getElementById('edit-effort-val').value) || 0,
         effortPeriod: document.getElementById('edit-effort-period').value,
+        startDate: document.getElementById('edit-start-date').value,
+        dueDate: document.getElementById('edit-due-date').value,
         type: document.getElementById('edit-type').value,
         kanbanStatus: document.getElementById('edit-status').value,
         description: document.getElementById('edit-desc').value.trim()
@@ -1542,9 +1775,7 @@
     }
 
     /* --- GITHUB API SYNC --- */
-    function openGhModal() {
-      document.getElementById('gh-modal').classList.remove('hidden');
-    }
+    function openGhModal() { document.getElementById('gh-modal').classList.remove('hidden'); }
 
     async function uploadFileToGitHub(repo, path, pat, contentStr, message) {
       const apiUrl = `https://api.github.com/repos/${repo}/contents/${path}`;
@@ -1635,7 +1866,6 @@
       return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
-    // Auto-detect #guest=... in URL on startup
     window.addEventListener('DOMContentLoaded', () => {
       if (window.location.hash.startsWith('#guest=')) {
         switchAuthTab('guest');
