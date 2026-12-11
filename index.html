@@ -4,8 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ITSSV Executive Work Dashboard & Vault</title>
-  <link rel="icon" type="image/png" href="favicon.png" />
-  <link rel="apple-touch-icon" href="favicon.png" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='26' height='26' rx='7' fill='%232563eb'/%3E%3Crect x='34' y='4' width='26' height='26' rx='7' fill='%230d9488'/%3E%3Crect x='4' y='34' width='26' height='26' rx='7' fill='%23d97706'/%3E%3Crect x='34' y='34' width='26' height='26' rx='7' fill='%237c3aed'/%3E%3Cpath d='M32 32 L17 17 M32 32 L47 17 M32 32 L17 47 M32 32 L47 47' stroke='%23ffffff' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23ffffff'/%3E%3Ccircle cx='17' cy='17' r='4' fill='%23ffffff'/%3E%3Ccircle cx='47' cy='17' r='4' fill='%23ffffff'/%3E%3Ccircle cx='17' cy='47' r='4' fill='%23ffffff'/%3E%3Ccircle cx='47' cy='47' r='4' fill='%23ffffff'/%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #f8fafc;
@@ -378,6 +377,17 @@
       border-color: var(--accent);
       box-shadow: 0 2px 8px rgba(37, 99, 235, 0.12);
     }
+    .mm-auto-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: #e0e7ff;
+      color: #3730a3;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
     .mm-sub-list {
       margin-top: 8px;
       padding-top: 7px;
@@ -452,7 +462,7 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       box-shadow: 0 10px 25px rgba(0,0,0,0.12);
-      min-width: 270px;
+      min-width: 280px;
       z-index: 50;
       padding: 6px;
     }
@@ -489,7 +499,7 @@
       box-shadow: 0 20px 40px rgba(0,0,0,0.25);
     }
 
-    /* PRINT STYLES (STRICT 1 PAGE A4) */
+    /* PRINT STYLES (STRICT 1 PAGE A4 FOR BOTH MATRIX & MINDMAP) */
     #print-sheet { display: none; }
     @media print {
       @page {
@@ -504,6 +514,10 @@
         color: #0f172a;
         font-size: 8.1pt;
         line-height: 1.23;
+      }
+      #print-sheet.landscape-mindmap {
+        font-size: 7.8pt;
+        line-height: 1.2;
       }
       .p-header {
         display: flex;
@@ -582,6 +596,60 @@
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
+      /* Mindmap Print Tree */
+      .pm-tree {
+        display: grid;
+        grid-template-columns: 145px 1fr;
+        gap: 12px;
+        align-items: center;
+      }
+      .pm-root {
+        background: var(--primary) !important;
+        color: #fff !important;
+        padding: 10px 8px;
+        border-radius: 8px;
+        text-align: center;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .pm-branches {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+      .pm-branch {
+        display: grid;
+        grid-template-columns: 185px 1fr;
+        gap: 10px;
+        align-items: center;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        padding: 5px 8px;
+        background: #ffffff !important;
+      }
+      .pm-branch-head {
+        border-left: 4px solid var(--core);
+        padding-left: 7px;
+      }
+      .pm-leaves {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+      .pm-leaf {
+        border: 1px solid #cbd5e1;
+        border-radius: 4px;
+        padding: 2.5px 6px;
+        font-size: 7.3pt;
+        background: #f8fafc !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .pm-leaf.is-cluster {
+        border-color: #64748b;
+        font-weight: 600;
+        background: #f1f5f9 !important;
+      }
     }
   </style>
 </head>
@@ -656,7 +724,7 @@
         <div class="form-group">
           <label>Start-Datensatz</label>
           <select id="create-seed" class="form-control">
-            <option value="full">Vollständiger ITSSV-Datensatz (35 Aufgaben inkl. End-Terminen)</option>
+            <option value="full">Vollständiger ITSSV-Datensatz (inkl. ATSM Prozess-Owner & End-Terminen)</option>
             <option value="empty">Leerer Tresor</option>
           </select>
         </div>
@@ -696,7 +764,7 @@
         <!-- Farben-Anpassungs-Menü -->
         <button class="btn" onclick="openThemeModal()" title="Farbschema & Kategorienfarben anpassen">🎨 Farben</button>
 
-        <!-- Druck-Dropdown (2 Varianten) -->
+        <!-- Druck-Dropdown (3 Varianten inkl. Mindmap-Druckansicht) -->
         <div class="dropdown">
           <button class="btn btn-primary" onclick="toggleDropdown('print-menu')">
             🖨️ A4-Druck (1 Seite) ▾
@@ -709,6 +777,10 @@
             <button class="dropdown-item" onclick="printA4Report('self')">
               <strong>2. Eigene Arbeits- & Fokus-Ansicht</strong>
               <div style="font-size:11px;color:var(--muted);">Operative Steuerung, Deadlines & Einzelaufgaben-Übersicht (1× A4)</div>
+            </button>
+            <button class="dropdown-item" onclick="printMindmapReport()">
+              <strong>3. Mindmap-Struktur & Cluster (A4)</strong>
+              <div style="font-size:11px;color:var(--muted);">Wurzelrolle, 3 Ursachen-Äste & dynamische Themen-Cluster (1× A4)</div>
             </button>
           </div>
         </div>
@@ -820,19 +892,21 @@
         <div class="eisenhower-grid" id="eisenhower-board"></div>
       </section>
 
-      <!-- VIEW 4: DYNAMIC MINDMAP WITH SVG BEZIER LINES & GROUPING -->
+      <!-- VIEW 4: DYNAMIC MINDMAP WITH SMART CLUSTERING & PRINT -->
       <section id="view-mindmap" class="hidden">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
           <div style="font-size:13px;color:var(--muted);">
-            <strong>Dynamische Mindmap:</strong> Verbindet deine Rolle über Bezier-Pfade mit den 3 Ursachen-Ästen und Themen-Clustern. Klick auf einen Cluster klappt die Einzelaufgaben auf/zu.
+            <strong>Dynamische Mindmap:</strong> Erkennt thematische Cluster automatisch aus deinen Aufgabentiteln (inkl. neu importierter Rollen wie <em>Prozess-Owner ATSM</em>) und bündelt sie übersichtlich.
           </div>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
             <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;cursor:pointer;background:var(--surface);padding:5px 9px;border:1px solid var(--border);border-radius:7px;">
               <input type="checkbox" id="mm-group-toggle" checked onchange="renderMindmap()" />
-              Themen-Gruppierung
+              Auto-Gruppierung
             </label>
+            <button class="btn btn-sm" onclick="recomputeSmartClusters()" title="Alle Themen-Cluster aus aktuellen Aufgaben neu berechnen">✨ Neu gruppieren</button>
             <button class="btn btn-sm" onclick="toggleAllClusters(true)">Alle ausklappen</button>
             <button class="btn btn-sm" onclick="toggleAllClusters(false)">Alle einklappen</button>
+            <button class="btn btn-sm btn-primary" onclick="printMindmapReport()">🖨️ Mindmap drucken (1 Seite)</button>
           </div>
         </div>
         <div class="mindmap-wrap" id="mindmap-container"></div>
@@ -1084,7 +1158,7 @@
     let displayUnit = 'week'; // DEFAULT: Std/Woche
     let currentView = 'dashboard';
     let latestGuestBundle = null;
-    let openClusters = { 'Rekrutierung – Lead': true };
+    let openClusters = { 'Rekrutierung – Lead': true, 'Prozess-Owner (ATSM Practices)': true };
 
     const DEFAULT_THEME = {
       primary: '#1e293b',
@@ -1168,7 +1242,11 @@
       {"id": "gap-rec-6ki-20", "title": "Vorbereitung Ausschreibung 6 neue KI-Stellen", "description": "Stellenprofile, ActaNova-Anträge und Ausschreibungsvorbereitung für 6 kommende KI-Stellen.", "origin": "core", "eisenhower": "schedule", "effortValue": 18, "effortPeriod": "Quartal", "type": "project", "kanbanStatus": "backlog", "startDate": "", "dueDate": "2027-01-31"},
       {"id": "core-avam-21", "title": "Projekt AVAM / AVAM-DMS Übernahme", "description": "Mitarbeit im Übernahmeprojekt AVAM / AVAM-DMS (0.5 AT/Woche).", "origin": "core", "eisenhower": "schedule", "effortValue": 4.2, "effortPeriod": "Woche", "type": "project", "kanbanStatus": "in_progress", "startDate": "", "dueDate": "2027-06-30"},
       {"id": "core-toolsel-22", "title": "Selektion: IAM-Plattform, Testing-Tools & Collaboration-Stack", "description": "Verantwortung für die drei parallelen System-/Tool-Evaluationen.", "origin": "core", "eisenhower": "schedule", "effortValue": 6, "effortPeriod": "Woche", "type": "project", "kanbanStatus": "in_progress", "startDate": "", "dueDate": "2027-03-31"},
-      {"id": "gap-instana-23", "title": "Einführung e2e Observability-System (IBM Instana)", "description": "Verantwortung für Einführung IBM Instana (solange Observability-Spezialist unbesetzt).", "origin": "gap_itssv", "eisenhower": "do", "effortValue": 4, "effortPeriod": "Woche", "type": "project", "kanbanStatus": "in_progress", "startDate": "", "dueDate": "2027-03-31"}
+      {"id": "gap-instana-23", "title": "Einführung e2e Observability-System (IBM Instana)", "description": "Verantwortung für Einführung IBM Instana (solange Observability-Spezialist unbesetzt).", "origin": "gap_itssv", "eisenhower": "do", "effortValue": 4, "effortPeriod": "Woche", "type": "project", "kanbanStatus": "in_progress", "startDate": "", "dueDate": "2027-03-31"},
+      {"id": "atsm-po-meas-26", "title": "Prozess-Owner: Measurement and Reporting (ATSM)", "description": "Fachliche Gesamtverantwortung & Steuerung der Practice über den Lebenszyklus (Projekt ATSM). Richtwert Projektphase (6–12 Mt.): ca. 20–25% Pensum (~1 AT = 8.4h/Woche).", "origin": "core", "eisenhower": "schedule", "effortValue": 8.4, "effortPeriod": "Woche", "type": "project", "kanbanStatus": "backlog", "startDate": "2027-01-01", "dueDate": "2027-12-31"},
+      {"id": "atsm-po-itam-27", "title": "Prozess-Owner: IT Asset Management (ATSM)", "description": "Fachliche Gesamtverantwortung & Steuerung der Practice über den Lebenszyklus (Projekt ATSM). Richtwert Projektphase (6–12 Mt.): ca. 20–25% Pensum (~1 AT = 8.4h/Woche).", "origin": "core", "eisenhower": "schedule", "effortValue": 8.4, "effortPeriod": "Woche", "type": "project", "kanbanStatus": "backlog", "startDate": "2027-01-01", "dueDate": "2027-12-31"},
+      {"id": "atsm-po-sacm-28", "title": "Prozess-Owner: Service Configuration Management (ATSM)", "description": "Fachliche Gesamtverantwortung & Steuerung der Practice über den Lebenszyklus (Projekt ATSM). Richtwert Projektphase (6–12 Mt.): ca. 20–25% Pensum (~1 AT = 8.4h/Woche).", "origin": "core", "eisenhower": "schedule", "effortValue": 8.4, "effortPeriod": "Woche", "type": "project", "kanbanStatus": "backlog", "startDate": "2027-01-01", "dueDate": "2027-12-31"},
+      {"id": "atsm-po-cap-29", "title": "Prozess-Owner: Capacity and Performance Management (ATSM)", "description": "Fachliche Gesamtverantwortung & Steuerung der Practice über den Lebenszyklus (Projekt ATSM). Richtwert Projektphase (6–12 Mt.): ca. 20–25% Pensum (~1 AT = 8.4h/Woche).", "origin": "core", "eisenhower": "schedule", "effortValue": 8.4, "effortPeriod": "Woche", "type": "project", "kanbanStatus": "backlog", "startDate": "2027-01-01", "dueDate": "2027-12-31"}
     ];
 
     /* --- THEME / COLOR ENGINE --- */
@@ -1841,17 +1919,111 @@
       }
     }
 
-    /* --- DYNAMIC MINDMAP WITH THEMATIC CLUSTERS & SVG BEZIER LINES --- */
-    function getClusterName(t) {
-      const title = t.title || '';
-      if (title.startsWith('Rekrutierung:') && title.includes('[Lead]')) return 'Rekrutierung – Lead (Direktführung)';
-      if (title.startsWith('Rekrutierung:') && title.includes('[Stv.:')) return 'Rekrutierung – Delegiert (Roman / Elli)';
-      if (title.includes('TCIT')) return 'TCIT Führungsgefässe';
-      if (title.includes('ITSSV Team-Tag')) return 'ITSSV Team-Tage';
-      if (title.includes('IOM:')) return 'IOM-Initiativen (Interim Operating Model)';
-      if (title.includes('WTO')) return 'WTO-Ausschreibungen & Transformation';
-      if (title.toLowerCase().includes('architekt')) return 'Architektur-Kompensation (ITSSV / ITOFF)';
-      return null;
+    /* --- INTELLIGENT DYNAMIC CLUSTERING ENGINE FOR MINDMAP --- */
+    function buildDynamicClusters(items) {
+      const knownRules = [
+        { name: 'Rekrutierung – Lead (Direktführung)', test: t => t.title.startsWith('Rekrutierung:') && t.title.includes('[Lead]'), isAuto: false },
+        { name: 'Rekrutierung – Delegiert (Roman / Elli)', test: t => t.title.startsWith('Rekrutierung:') && t.title.includes('[Stv.:'), isAuto: false },
+        { name: 'Prozess-Owner (ATSM Practices)', test: t => t.title.startsWith('Prozess-Owner:') || t.title.includes('(ATSM)'), isAuto: false },
+        { name: 'TCIT Führungsgefässe', test: t => t.title.includes('TCIT'), isAuto: false },
+        { name: 'ITSSV Team-Tage', test: t => t.title.includes('ITSSV Team-Tag'), isAuto: false },
+        { name: 'IOM-Initiativen (Interim Operating Model)', test: t => t.title.includes('IOM:'), isAuto: false },
+        { name: 'WTO-Ausschreibungen & Transformation', test: t => t.title.includes('WTO'), isAuto: false },
+        { name: 'Architektur-Kompensation (ITSSV / ITOFF)', test: t => t.title.toLowerCase().includes('architekt'), isAuto: false }
+      ];
+
+      const buckets = {};
+      const unassigned = [];
+
+      items.forEach(t => {
+        const rule = knownRules.find(r => r.test(t));
+        if (rule) {
+          if (!buckets[rule.name]) buckets[rule.name] = { items: [], isAuto: false };
+          buckets[rule.name].items.push(t);
+        } else {
+          unassigned.push(t);
+        }
+      });
+
+      // Automatic dynamic grouping for any newly added tasks sharing a common prefix (before ":") or keyword
+      const prefixMap = {};
+      const stopWords = new Set(['für', 'und', 'der', 'die', 'das', 'mit', 'von', 'auf', 'im', 'in', 'alle', 'neue', 'neuen', 'pro', 'bis', 'als', 'zur', 'zum']);
+
+      unassigned.forEach(t => {
+        const colonIdx = t.title.indexOf(':');
+        if (colonIdx > 2 && colonIdx < 32) {
+          const prefix = t.title.slice(0, colonIdx).trim();
+          const key = 'Prefix::' + prefix;
+          if (!prefixMap[key]) prefixMap[key] = { label: prefix + ' (Cluster)', items: [] };
+          prefixMap[key].items.push(t);
+        }
+      });
+
+      const stillUnassigned = [];
+      unassigned.forEach(t => {
+        const colonIdx = t.title.indexOf(':');
+        const prefix = (colonIdx > 2 && colonIdx < 32) ? t.title.slice(0, colonIdx).trim() : null;
+        const pGroup = prefix ? prefixMap['Prefix::' + prefix] : null;
+        if (pGroup && pGroup.items.length >= 2) {
+          if (!buckets[pGroup.label]) buckets[pGroup.label] = { items: [], isAuto: true };
+          if (!buckets[pGroup.label].items.some(x => x.id === t.id)) buckets[pGroup.label].items.push(t);
+        } else {
+          stillUnassigned.push(t);
+        }
+      });
+
+      // Second pass: group remaining tasks sharing significant domain keywords (>= 2 tasks)
+      const wordCounts = {};
+      stillUnassigned.forEach(t => {
+        const tokens = (t.title.match(/[A-Za-zÄÖÜäöüß0-9-]{4,}/g) || [])
+          .map(w => w.toLowerCase())
+          .filter(w => !stopWords.has(w));
+        new Set(tokens).forEach(w => { wordCounts[w] = (wordCounts[w] || 0) + 1; });
+      });
+
+      const singles = [];
+      stillUnassigned.forEach(t => {
+        const tokens = (t.title.match(/[A-Za-zÄÖÜäöüß0-9-]{4,}/g) || [])
+          .map(w => w)
+          .filter(w => !stopWords.has(w.toLowerCase()));
+        let bestWord = null;
+        let bestCount = 1;
+        tokens.forEach(w => {
+          const cnt = wordCounts[w.toLowerCase()] || 0;
+          if (cnt > bestCount) { bestCount = cnt; bestWord = w; }
+        });
+        if (bestWord && bestCount >= 2) {
+          const label = `Fokus: ${bestWord.charAt(0).toUpperCase() + bestWord.slice(1)}`;
+          if (!buckets[label]) buckets[label] = { items: [], isAuto: true };
+          buckets[label].items.push(t);
+        } else {
+          singles.push(t);
+        }
+      });
+
+      // Dissolve any bucket that ended up with only 1 task into singles
+      Object.entries(buckets).forEach(([name, data]) => {
+        if (data.items.length === 1) {
+          singles.push(data.items[0]);
+          delete buckets[name];
+        }
+      });
+
+      return { clusters: buckets, singles };
+    }
+
+    function recomputeSmartClusters() {
+      const origins = ['core', 'gap_itssv', 'gap_orga'];
+      let discovered = 0;
+      origins.forEach(o => {
+        const { clusters } = buildDynamicClusters(appState.tasks.filter(t => t.origin === o));
+        Object.keys(clusters).forEach(cname => {
+          discovered++;
+          if (openClusters[cname] === undefined) openClusters[cname] = true;
+        });
+      });
+      renderMindmap();
+      document.getElementById('status-bar').textContent = `Dynamische Mindmap-Gruppierung aktualisiert (${discovered} Themen-Cluster erkannt)`;
     }
 
     function toggleCluster(name) {
@@ -1860,9 +2032,9 @@
     }
 
     function toggleAllClusters(expand) {
-      appState.tasks.forEach(t => {
-        const c = getClusterName(t);
-        if (c) openClusters[c] = expand;
+      ['core', 'gap_itssv', 'gap_orga'].forEach(o => {
+        const { clusters } = buildDynamicClusters(appState.tasks.filter(t => t.origin === o));
+        Object.keys(clusters).forEach(cname => { openClusters[cname] = expand; });
       });
       renderMindmap();
     }
@@ -1895,29 +2067,23 @@
           </div>
         `);
 
-        // Build leaf nodes for this branch (either clustered or flat)
         const leafCards = [];
         if (useGrouping) {
-          const clusters = {};
-          const singles = [];
-          items.forEach(t => {
-            const cname = getClusterName(t);
-            if (cname) {
-              if (!clusters[cname]) clusters[cname] = [];
-              clusters[cname].push(t);
-            } else {
-              singles.push(t);
-            }
-          });
+          const { clusters, singles } = buildDynamicClusters(items);
 
-          Object.entries(clusters).forEach(([cname, cItems]) => {
+          Object.entries(clusters).forEach(([cname, cData]) => {
+            const cItems = cData.items;
             const cSum = cItems.reduce((a, t) => a + getWeeklyHours(t), 0);
             const isOpen = !!openClusters[cname];
-            const safeCname = cname.replace(/'/g, "\'");
+            const safeCname = cname.replace(/'/g, "'");
             leafCards.push(`
               <div class="mm-leaf-node mm-cluster" data-parent="${g.key}" data-color="${g.color}" onclick="toggleCluster('${safeCname}')">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-                  <span><strong>${isOpen ? '▾' : '▸'} ${escapeHtml(cname)}</strong> <span style="color:var(--muted);font-size:11.5px;">(${cItems.length} Stellen/Aufgaben)</span></span>
+                  <span>
+                    <strong>${isOpen ? '▾' : '▸'} ${escapeHtml(cname)}</strong>
+                    <span style="color:var(--muted);font-size:11.5px;">(${cItems.length} Aufgaben)</span>
+                    ${cData.isAuto ? '<span class="mm-auto-tag">Auto</span>' : ''}
+                  </span>
                   <strong style="color:${g.color};white-space:nowrap;">${formatEffort(cSum)}</strong>
                 </div>
                 ${isOpen ? `
@@ -2007,7 +2173,6 @@
         const bRightX = bRect.right - cRect.left;
         const bMidY = bRect.top + bRect.height / 2 - cRect.top;
 
-        // Curve 1: Root -> Branch
         const cp1X = startX + (bLeftX - startX) * 0.5;
         const path1 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
         path1.setAttribute('d', `M ${startX} ${startY} C ${cp1X} ${startY}, ${cp1X} ${bMidY}, ${bLeftX} ${bMidY}`);
@@ -2017,7 +2182,6 @@
         path1.setAttribute('stroke-opacity', '0.85');
         svg.appendChild(path1);
 
-        // Curve 2: Branch -> Leaf / Cluster nodes
         const leaves = canvas.querySelectorAll(`.mm-leaf-node[data-parent="${key}"]`);
         leaves.forEach(leaf => {
           const lRect = leaf.getBoundingClientRect();
@@ -2040,10 +2204,11 @@
       if (currentView === 'mindmap') drawMindmapLines();
     });
 
-    /* --- 2 PRINT VARIANTS (STRICTLY 1 PAGE A4 EACH, INKL. END-TERMINE & FARBEN) --- */
+    /* --- PRINT VIEWS: 1) BOSS, 2) SELF, 3) MINDMAP 1-PAGE A4 --- */
     function shortenForPrint(title) {
       return title
         .replace(/^Rekrutierung:\s*/i, 'Rekr.: ')
+        .replace(/^Prozess-Owner:\s*/i, 'PO: ')
         .replace(/^Kompensationsarbeit:\s*/i, 'Komp.: ')
         .replace(/^Initiativen-Owner\s*/i, 'Owner ')
         .replace(/\s*\(Aufbauschritt.*?\)/gi, '')
@@ -2051,8 +2216,88 @@
         .trim();
     }
 
+    function printMindmapReport() {
+      document.getElementById('print-menu').classList.add('hidden');
+      const cap = appState.weeklyCapacity;
+      const tCol = appState.theme || DEFAULT_THEME;
+      const today = new Date().toLocaleDateString('de-CH');
+      const totalW = appState.tasks.reduce((a, t) => a + getWeeklyHours(t), 0);
+      const totalPct = Math.round((totalW / cap) * 100);
+
+      const fmtPrintVal = (w) => {
+        if (displayUnit === 'month') return (w * 4.33).toFixed(1) + 'h/Mt';
+        if (displayUnit === 'pct') return Math.round((w / cap) * 100) + '%';
+        return w.toFixed(1) + 'h/Wo';
+      };
+
+      const groups = [
+        { key: 'core', label: '1. Core Job (ITSSV Führung)', color: tCol.core },
+        { key: 'gap_itssv', label: '2. Lücke ITSSV (Offene Stellen)', color: tCol.itssv },
+        { key: 'gap_orga', label: '3. Lücke Orga / Nachbarteam (ITOFF)', color: tCol.orga }
+      ];
+
+      const branchesHtml = groups.map(g => {
+        const items = appState.tasks.filter(t => t.origin === g.key);
+        const sumW = items.reduce((a, t) => a + getWeeklyHours(t), 0);
+        const sumPct = Math.round((sumW / cap) * 100);
+        const { clusters, singles } = buildDynamicClusters(items);
+
+        const clusterBadges = Object.entries(clusters).map(([cname, cData]) => {
+          const cSum = cData.items.reduce((a, t) => a + getWeeklyHours(t), 0);
+          const subTitles = cData.items.map(x => shortenForPrint(x.title)).join(', ');
+          return `<div class="pm-leaf is-cluster">${escapeHtml(cname)} (${cData.items.length}×): <strong>${fmtPrintVal(cSum)}</strong> <span style="font-weight:400;color:#475569;">[${escapeHtml(subTitles)}]</span></div>`;
+        }).join('');
+
+        const singleBadges = singles.map(t => {
+          const w = getWeeklyHours(t);
+          return `<div class="pm-leaf">${escapeHtml(shortenForPrint(t.title))} <strong>(${fmtPrintVal(w)})</strong> <span style="color:#64748b;">[${formatShortDue(t.dueDate)}]</span></div>`;
+        }).join('');
+
+        return `
+          <div class="pm-branch">
+            <div class="pm-branch-head" style="border-left-color:${g.color};">
+              <div style="font-weight:800;color:${g.color};font-size:8.2pt;">${g.label}</div>
+              <div style="font-size:9.5pt;font-weight:800;margin:2px 0;">${fmtPrintVal(sumW)} <span style="font-size:7.5pt;font-weight:500;">(${sumPct}%)</span></div>
+              <div style="font-size:7pt;color:#475569;">${items.length} Aufgaben</div>
+            </div>
+            <div class="pm-leaves">${clusterBadges}${singleBadges}</div>
+          </div>
+        `;
+      }).join('');
+
+      const sheet = document.getElementById('print-sheet');
+      sheet.className = 'landscape-mindmap';
+      sheet.innerHTML = `
+        <div class="p-header">
+          <div>
+            <div style="font-size:12pt;font-weight:800;">Struktur- & Aufgaben-Mindmap ITSSV (Themen-Cluster & Ursachen)</div>
+            <div style="font-size:7.6pt;color:#475569;">Basis: ${cap}h/Woche • Gruppiert nach Aufgabenherkunft & dynamischen Themen-Clustern</div>
+          </div>
+          <div style="font-size:7.6pt;color:#475569;">Stand: ${today}</div>
+        </div>
+
+        <div class="pm-tree">
+          <div class="pm-root">
+            <div style="font-size:7pt;opacity:0.85;text-transform:uppercase;">Führungsrolle</div>
+            <div style="font-size:11pt;font-weight:800;margin:3px 0;">Teamleiter ITSSV</div>
+            <div style="font-size:9.5pt;font-weight:700;color:#fbbf24;">${fmtPrintVal(totalW)} (${totalPct}%)</div>
+            <div style="font-size:7pt;opacity:0.85;margin-top:2px;">${appState.tasks.length} Aufgaben</div>
+          </div>
+          <div class="pm-branches">${branchesHtml}</div>
+        </div>
+
+        <div class="p-footer">
+          <strong>Struktur-Fazit:</strong> Die Mindmap trennt reguläre Führungs- und Practice-Rollen (<em>Core Job</em>) von kommissarischen Vakanz-Übernahmen (<em>Lücke ITSSV</em> & <em>Lücke Orga/ITOFF</em>). Gleichartige Mandats-Blöcke (Rekrutierungen, ATSM Prozess-Owner, WTO, IOM, Architektur) sind zur schnellen Priorisierung gebündelt.
+        </div>
+      `;
+
+      window.print();
+    }
+
     function printA4Report(variant) {
       document.getElementById('print-menu').classList.add('hidden');
+      const sheet = document.getElementById('print-sheet');
+      sheet.className = '';
       const cap = appState.weeklyCapacity;
       let totalW = 0, coreW = 0, itssvW = 0, orgaW = 0;
 
@@ -2076,6 +2321,7 @@
         const rows = [];
         let leadRecCount = 0, leadRecW = 0;
         let delRecCount = 0, delRecW = 0;
+        let atsmCount = 0, atsmW = 0;
 
         qTasks.forEach(t => {
           const w = getWeeklyHours(t);
@@ -2083,6 +2329,8 @@
             leadRecCount++; leadRecW += w;
           } else if (clusterRecruitments && t.title.startsWith('Rekrutierung:') && t.title.includes('[Stv.:')) {
             delRecCount++; delRecW += w;
+          } else if (clusterRecruitments && t.title.startsWith('Prozess-Owner:')) {
+            atsmCount++; atsmW += w;
           } else {
             rows.push({
               title: shortenForPrint(t.title),
@@ -2093,6 +2341,14 @@
           }
         });
 
+        if (atsmCount > 0) {
+          rows.unshift({
+            title: `Prozess-Owner ATSM (${atsmCount} Practices: Meas., ITAM, SACM, Cap.)`,
+            w: atsmW,
+            origin: 'core',
+            dueDate: '2027-12-31'
+          });
+        }
         if (leadRecCount > 0) {
           rows.unshift({
             title: `Rekrutierung Lead (${leadRecCount} Stellen: QCM, 2× WI, PM IAM)`,
@@ -2156,14 +2412,14 @@
       const footerHtml = isBoss
         ? `<strong>Entscheidungs- & Priorisierungsbedarf (Chef-Sync):</strong>
            Gesamtlast liegt bei <strong>${totalPct}%</strong> (${fmtPrintVal(totalW)}). Davon entfallen <strong>${fmtPrintVal(gapW)} (${gapPct}%)</strong> auf unbesetzte Rollen (ITSSV & ITOFF-Architektur).
-           Nach Abschluss WTO Los 5 (31.12.26) steigen WTO1/WTO2 ab Jan. 2027 auf je 8.4h/Wo.
-           <strong>Antrag:</strong> Entlastung bei Architektur-/Spezialisten-Kompensation sowie Priorisierung der Q1/Q2-Abschlüsse.`
+           Neu kommen 4 ATSM Prozess-Owner-Mandate (33.6h/Wo) hinzu.
+           <strong>Antrag:</strong> Zeitliche Freistellung gemäss ATSM-Auftrag klären & Entlastung bei Architektur-/Spezialisten-Kompensation beschliessen.`
         : `<strong>Eigener Wochen- & Fokus-Leitfaden:</strong>
            Regeltermine & Team-Syncs binden fix <strong>${fmtPrintVal(coreW)}</strong>.
            <strong>Nächste Abschluss-Meilensteine:</strong> WTO Los 5 (31.12.26), 6 KI-Stellen-Ausschreibung (31.01.27), 12 Rekrutierungen (28.02.27).
-           <strong>Schutzregel Q2/Q3:</strong> Operative Feuerwehr aus Q3 strikt timeboxen, damit Strategie (IOM / Flight-Level 2) geschützt bleibt.`;
+           <strong>Schutzregel Q2/Q3:</strong> Operative Feuerwehr aus Q3 strikt timeboxen, damit Strategie (IOM / ATSM Practices) geschützt bleibt.`;
 
-      document.getElementById('print-sheet').innerHTML = `
+      sheet.innerHTML = `
         <div class="p-header">
           <div>
             <div style="font-size:12pt;font-weight:800;">${reportTitle}</div>
@@ -2312,6 +2568,7 @@
         }
         await persistVault();
         closeModal('ai-modal');
+        recomputeSmartClusters();
         renderAll();
       } catch (e) {
         alert('Ungültiges JSON: ' + e.message);
