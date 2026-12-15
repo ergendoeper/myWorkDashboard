@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ITSSV Executive Work Vault – DE / FR / EN / IT</title>
+  <title>ITSSV Executive Work Vault v7.2 – DE / FR / EN / IT</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Crect x='10' y='10' width='20' height='20' rx='4' fill='%23ef4444'/%3E%3Crect x='34' y='10' width='20' height='20' rx='4' fill='%233b82f6'/%3E%3Crect x='10' y='34' width='20' height='20' rx='4' fill='%23f59e0b'/%3E%3Crect x='34' y='34' width='20' height='20' rx='4' fill='%2310b981'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23ffffff'/%3E%3C/svg%3E" />
   <style>
     :root {
@@ -74,7 +74,7 @@
       padding: 20px; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
     }
     .auth-card {
-      background: #fff; width: 100%; max-width: 470px; border-radius: 16px;
+      background: #fff; width: 100%; max-width: 480px; border-radius: 16px;
       padding: 28px; box-shadow: 0 20px 45px rgba(0,0,0,0.3);
     }
     .auth-tabs {
@@ -271,22 +271,25 @@
   <div class="auth-card">
     <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
       <div>
-        <h2 style="margin:0; font-size:20px;" data-i18n="appTitle">ITSSV Work Vault</h2>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <h2 style="margin:0; font-size:20px;" data-i18n="appTitle">ITSSV Work Vault</h2>
+          <span class="badge" style="background:#dcfce7; color:#166534;">v7.2</span>
+        </div>
         <p style="margin:4px 0 0; font-size:12.5px; color:#64748b;" data-i18n="appSubtitle">AES-GCM-256 verschlüsseltes Executive Dashboard</p>
       </div>
       <div class="lang-switcher light" id="auth-lang-switcher">
-        <button class="lang-btn" data-lang="de" onclick="setLanguage('de')">DE</button>
-        <button class="lang-btn" data-lang="fr" onclick="setLanguage('fr')">FR</button>
-        <button class="lang-btn" data-lang="en" onclick="setLanguage('en')">EN</button>
-        <button class="lang-btn" data-lang="it" onclick="setLanguage('it')">IT</button>
+        <button type="button" class="lang-btn" data-lang="de" onclick="setLanguage('de')">DE</button>
+        <button type="button" class="lang-btn" data-lang="fr" onclick="setLanguage('fr')">FR</button>
+        <button type="button" class="lang-btn" data-lang="en" onclick="setLanguage('en')">EN</button>
+        <button type="button" class="lang-btn" data-lang="it" onclick="setLanguage('it')">IT</button>
       </div>
     </div>
 
     <div class="auth-tabs">
-      <button class="auth-tab active" onclick="switchAuthTab('unlock')" id="tab-unlock" data-i18n="authTabUnlock">Entsperren</button>
-      <button class="auth-tab" onclick="switchAuthTab('create')" id="tab-create" data-i18n="authTabCreate">Neu anlegen</button>
-      <button class="auth-tab" onclick="switchAuthTab('github')" id="tab-github" data-i18n="authTabGithub">Aus GitHub</button>
-      <button class="auth-tab" onclick="switchAuthTab('guest')" id="tab-guest" data-i18n="authTabGuest">Gast-Login</button>
+      <button type="button" class="auth-tab active" onclick="switchAuthTab('unlock')" id="tab-unlock" data-i18n="authTabUnlock">Entsperren</button>
+      <button type="button" class="auth-tab" onclick="switchAuthTab('create')" id="tab-create" data-i18n="authTabCreate">Neu anlegen</button>
+      <button type="button" class="auth-tab" onclick="switchAuthTab('github')" id="tab-github" data-i18n="authTabGithub">Aus GitHub</button>
+      <button type="button" class="auth-tab" onclick="switchAuthTab('guest')" id="tab-guest" data-i18n="authTabGuest">Gast-Login</button>
     </div>
 
     <div id="auth-panel-unlock">
@@ -294,7 +297,7 @@
         <label data-i18n="masterPassword">Master-Passwort</label>
         <input type="password" id="unlock-pw" class="form-control" onkeydown="if(event.key==='Enter') unlockLocalVault()" />
       </div>
-      <button class="btn btn-primary" style="width:100%; justify-content:center; padding:10px;" onclick="unlockLocalVault()" data-i18n="btnUnlock">Tresor entsperren</button>
+      <button type="button" class="btn btn-primary" style="width:100%; justify-content:center; padding:10px;" onclick="unlockLocalVault()" data-i18n="btnUnlock">Tresor entsperren</button>
     </div>
 
     <div id="auth-panel-create" class="hidden">
@@ -308,7 +311,7 @@
           <span data-i18n="loadSampleData">ITSSV Führungs-Startdatensatz (36 Aufgaben) laden</span>
         </label>
       </div>
-      <button class="btn btn-primary" style="width:100%; justify-content:center; padding:10px;" onclick="createNewVault()" data-i18n="btnCreateVault">Tresor erstellen & starten</button>
+      <button type="button" class="btn btn-primary" style="width:100%; justify-content:center; padding:10px;" onclick="createNewVault()" data-i18n="btnCreateVault">Tresor erstellen & starten</button>
     </div>
 
     <div id="auth-panel-github" class="hidden">
@@ -328,7 +331,7 @@
         <label data-i18n="masterOrGuestPw">Tresor- oder Gast-Passwort</label>
         <input type="password" id="gh-login-pw" class="form-control" onkeydown="if(event.key==='Enter') unlockFromGithub()" />
       </div>
-      <button class="btn btn-primary" style="width:100%; justify-content:center; padding:10px;" onclick="unlockFromGithub()" data-i18n="btnLoadUnlock">Laden & entsperren</button>
+      <button type="button" class="btn btn-primary" style="width:100%; justify-content:center; padding:10px;" onclick="unlockFromGithub()" data-i18n="btnLoadUnlock">Laden & entsperren</button>
     </div>
 
     <div id="auth-panel-guest" class="hidden">
@@ -337,7 +340,7 @@
         <label data-i18n="guestPassword">Gast-Passwort</label>
         <input type="password" id="guest-pw" class="form-control" onkeydown="if(event.key==='Enter') unlockGuest()" />
       </div>
-      <button class="btn btn-primary" style="width:100%; justify-content:center; padding:10px;" onclick="unlockGuest()" data-i18n="btnOpenGuest">Gast-Ansicht öffnen</button>
+      <button type="button" class="btn btn-primary" style="width:100%; justify-content:center; padding:10px;" onclick="unlockGuest()" data-i18n="btnOpenGuest">Gast-Ansicht öffnen</button>
     </div>
 
     <p id="auth-error" style="color:#dc2626; font-size:12.5px; margin:12px 0 0; font-weight:600;"></p>
@@ -350,18 +353,17 @@
     <div class="header-top">
       <div class="brand">
         <div>
-          <h1><span data-i18n="appTitle">ITSSV Work Vault</span> <span id="guest-badge" class="badge hidden" style="background:#f59e0b; color:#000; margin-left:6px;" data-i18n="readOnlyBadge">Gast (Nur Lesen)</span></h1>
+          <h1><span data-i18n="appTitle">ITSSV Work Vault</span> <span style="font-size:11px; opacity:0.65; font-weight:500;">v7.2</span> <span id="guest-badge" class="badge hidden" style="background:#f59e0b; color:#000; margin-left:6px;" data-i18n="readOnlyBadge">Gast (Nur Lesen)</span></h1>
           <small data-i18n="headerSub">Priorisierung, Vakanz-Transparenz & Kapazitätssteuerung</small>
         </div>
       </div>
 
       <div class="toolbar">
-        <!-- Language Selector -->
         <div class="lang-switcher" id="app-lang-switcher" title="Language / Sprache / Langue / Lingua">
-          <button class="lang-btn" data-lang="de" onclick="setLanguage('de')">DE</button>
-          <button class="lang-btn" data-lang="fr" onclick="setLanguage('fr')">FR</button>
-          <button class="lang-btn" data-lang="en" onclick="setLanguage('en')">EN</button>
-          <button class="lang-btn" data-lang="it" onclick="setLanguage('it')">IT</button>
+          <button type="button" class="lang-btn" data-lang="de" onclick="setLanguage('de')">DE</button>
+          <button type="button" class="lang-btn" data-lang="fr" onclick="setLanguage('fr')">FR</button>
+          <button type="button" class="lang-btn" data-lang="en" onclick="setLanguage('en')">EN</button>
+          <button type="button" class="lang-btn" data-lang="it" onclick="setLanguage('it')">IT</button>
         </div>
 
         <select id="unit-select" onchange="changeUnit(this.value)">
@@ -376,14 +378,14 @@
           <option value="33.6">80% (33.6h)</option>
         </select>
 
-        <button class="header-btn" id="btn-boss-mode" onclick="toggleBossMode()">👔 <span data-i18n="btnBossMode">Chef-Modus</span></button>
-        <button class="header-btn edit-only" onclick="openPrintModal()">🖨️ <span data-i18n="btnPrint">A4-Druck</span></button>
-        <button class="header-btn edit-only" onclick="openColorModal()">🎨 <span data-i18n="btnColors">Farben</span></button>
-        <button class="header-btn edit-only" onclick="openAiSyncModal()">🤖 <span data-i18n="btnAiSync">KI-Sync (JSON)</span></button>
-        <button class="header-btn edit-only" onclick="openGuestModal()">👤 <span data-i18n="btnGuestShare">Gast-Zugang</span></button>
-        <button class="header-btn edit-only" onclick="openGithubModal()">☁️ <span data-i18n="btnGithub">GitHub Sync</span></button>
-        <button class="header-btn accent edit-only" onclick="openTaskModal()">➕ <span data-i18n="btnNewTask">Neue Aufgabe</span></button>
-        <button class="header-btn" onclick="lockVault()">🔒 <span data-i18n="btnLock">Sperren</span></button>
+        <button type="button" class="header-btn" id="btn-boss-mode" onclick="toggleBossMode()">👔 <span data-i18n="btnBossMode">Chef-Modus</span></button>
+        <button type="button" class="header-btn edit-only" onclick="openPrintModal()">🖨️ <span data-i18n="btnPrint">A4-Druck</span></button>
+        <button type="button" class="header-btn edit-only" onclick="openColorModal()">🎨 <span data-i18n="btnColors">Farben</span></button>
+        <button type="button" class="header-btn edit-only" onclick="openAiSyncModal()">🤖 <span data-i18n="btnAiSync">KI-Sync (JSON)</span></button>
+        <button type="button" class="header-btn edit-only" onclick="openGuestModal()">👤 <span data-i18n="btnGuestShare">Gast-Zugang</span></button>
+        <button type="button" class="header-btn edit-only" onclick="openGithubModal()">☁️ <span data-i18n="btnGithub">GitHub Sync</span></button>
+        <button type="button" class="header-btn accent edit-only" onclick="openTaskModal()">➕ <span data-i18n="btnNewTask">Neue Aufgabe</span></button>
+        <button type="button" class="header-btn" onclick="lockVault()">🔒 <span data-i18n="btnLock">Sperren</span></button>
       </div>
     </div>
   </header>
@@ -391,11 +393,11 @@
   <div class="nav-bar">
     <div class="nav-inner">
       <div class="nav-tabs">
-        <button class="nav-tab active" data-view="dashboard" onclick="switchView('dashboard')">📊 <span data-i18n="navDashboard">Management-Dashboard</span></button>
-        <button class="nav-tab" data-view="mindmap" onclick="switchView('mindmap')">🧠 <span data-i18n="navMindmap">Dynamische Mindmap</span></button>
-        <button class="nav-tab" data-view="eisenhower" onclick="switchView('eisenhower')">🎯 <span data-i18n="navEisenhower">Eisenhower-Matrix</span></button>
-        <button class="nav-tab" data-view="kanban" onclick="switchView('kanban')">📋 <span data-i18n="navKanban">Kanban (Projekte)</span></button>
-        <button class="nav-tab" data-view="weekly" onclick="switchView('weekly')">📅 <span data-i18n="navWeekly">Wochen-Planung</span></button>
+        <button type="button" class="nav-tab active" data-view="dashboard" onclick="switchView('dashboard')">📊 <span data-i18n="navDashboard">Management-Dashboard</span></button>
+        <button type="button" class="nav-tab" data-view="mindmap" onclick="switchView('mindmap')">🧠 <span data-i18n="navMindmap">Dynamische Mindmap</span></button>
+        <button type="button" class="nav-tab" data-view="eisenhower" onclick="switchView('eisenhower')">🎯 <span data-i18n="navEisenhower">Eisenhower-Matrix</span></button>
+        <button type="button" class="nav-tab" data-view="kanban" onclick="switchView('kanban')">📋 <span data-i18n="navKanban">Kanban (Projekte)</span></button>
+        <button type="button" class="nav-tab" data-view="weekly" onclick="switchView('weekly')">📅 <span data-i18n="navWeekly">Wochen-Planung</span></button>
       </div>
       <div id="status-toast" style="font-size:12px; font-weight:600; color:#16a34a;"></div>
     </div>
@@ -458,11 +460,11 @@
     <section id="view-mindmap" class="hidden">
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn" onclick="toggleAllClusters(true)">➕ <span data-i18n="mmExpandAll">Alle ausklappen</span></button>
-          <button class="btn" onclick="toggleAllClusters(false)">➖ <span data-i18n="mmCollapseAll">Alle einklappen</span></button>
-          <button class="btn" id="btn-toggle-grouping" onclick="toggleGrouping()">✨ <span data-i18n="mmToggleGroup">Themen-Gruppierung: AN</span></button>
+          <button type="button" class="btn" onclick="toggleAllClusters(true)">➕ <span data-i18n="mmExpandAll">Alle ausklappen</span></button>
+          <button type="button" class="btn" onclick="toggleAllClusters(false)">➖ <span data-i18n="mmCollapseAll">Alle einklappen</span></button>
+          <button type="button" class="btn" id="btn-toggle-grouping" onclick="toggleGrouping()">✨ <span data-i18n="mmToggleGroup">Themen-Gruppierung</span>: ON</button>
         </div>
-        <button class="btn btn-dark" onclick="printReport('mindmap')">🖨️ <span data-i18n="mmPrint">Mindmap drucken (1 Seite A4)</span></button>
+        <button type="button" class="btn btn-dark" onclick="printReport('mindmap')">🖨️ <span data-i18n="mmPrint">Mindmap drucken (1 Seite A4)</span></button>
       </div>
       <div class="mindmap-container" id="mindmap-container">
         <svg id="mm-svg"></svg>
@@ -486,9 +488,9 @@
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
         <h3 style="margin:0;" data-i18n="weeklyTitle">Rollierende Kapazitäts- & Wochenvorschau</h3>
         <div style="display:flex; gap:8px;">
-          <button class="btn btn-active" id="wk-8" onclick="setWeeklyHorizon(8)">8 <span data-i18n="weeksLabel">Wochen</span></button>
-          <button class="btn" id="wk-12" onclick="setWeeklyHorizon(12)">12 <span data-i18n="weeksLabel">Wochen</span></button>
-          <button class="btn" id="wk-26" onclick="setWeeklyHorizon(26)">26 <span data-i18n="weeksLabel">Wochen</span></button>
+          <button type="button" class="btn btn-active" id="wk-8" onclick="setWeeklyHorizon(8)">8 <span data-i18n="weeksLabel">Wochen</span></button>
+          <button type="button" class="btn" id="wk-12" onclick="setWeeklyHorizon(12)">12 <span data-i18n="weeksLabel">Wochen</span></button>
+          <button type="button" class="btn" id="wk-26" onclick="setWeeklyHorizon(26)">26 <span data-i18n="weeksLabel">Wochen</span></button>
         </div>
       </div>
       <div class="card">
@@ -503,7 +505,7 @@
   <div class="modal">
     <div class="modal-header">
       <h3 id="task-modal-title" data-i18n="modalTaskTitle">Aufgabe bearbeiten / erfassen</h3>
-      <button class="btn" onclick="closeModal('task-modal')">✕</button>
+      <button type="button" class="btn" onclick="closeModal('task-modal')">✕</button>
     </div>
     <input type="hidden" id="t-id" />
     <div class="form-group">
@@ -577,8 +579,8 @@
       </div>
     </div>
     <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
-      <button class="btn" onclick="closeModal('task-modal')" data-i18n="btnCancel">Abbrechen</button>
-      <button class="btn btn-primary" onclick="saveTask()" data-i18n="btnSave">Speichern</button>
+      <button type="button" class="btn" onclick="closeModal('task-modal')" data-i18n="btnCancel">Abbrechen</button>
+      <button type="button" class="btn btn-primary" onclick="saveTask()" data-i18n="btnSave">Speichern</button>
     </div>
   </div>
 </div>
@@ -588,22 +590,22 @@
   <div class="modal" style="max-width:500px;">
     <div class="modal-header">
       <h3 data-i18n="printModalTitle">🖨️ 1-Seiten A4-Druckbericht wählen</h3>
-      <button class="btn" onclick="closeModal('print-modal')">✕</button>
+      <button type="button" class="btn" onclick="closeModal('print-modal')">✕</button>
     </div>
     <div style="display:flex; flex-direction:column; gap:10px;">
-      <button class="btn btn-primary" style="justify-content:flex-start; padding:12px;" onclick="closeModal('print-modal'); printReport('boss')">
+      <button type="button" class="btn btn-primary" style="justify-content:flex-start; padding:12px;" onclick="closeModal('print-modal'); printReport('boss')">
         <div>
           <div style="font-weight:700;" data-i18n="printBossTitle">1. Chef- & Priorisierungs-Ansicht (1 Seite A4)</div>
           <div style="font-size:11.5px; opacity:0.9;" data-i18n="printBossDesc">Verdichtete Cluster, Vakanz-Anteil & Entscheidungs-Fokus</div>
         </div>
       </button>
-      <button class="btn" style="justify-content:flex-start; padding:12px;" onclick="closeModal('print-modal'); printReport('self')">
+      <button type="button" class="btn" style="justify-content:flex-start; padding:12px;" onclick="closeModal('print-modal'); printReport('self')">
         <div>
           <div style="font-weight:700;" data-i18n="printSelfTitle">2. Eigene Arbeits- & Fokus-Ansicht (1 Seite A4)</div>
           <div style="font-size:11.5px; color:var(--muted);" data-i18n="printSelfDesc">Alle Einzelaufgaben nach Eisenhower-Quadranten & Deadlines</div>
         </div>
       </button>
-      <button class="btn" style="justify-content:flex-start; padding:12px;" onclick="closeModal('print-modal'); printReport('mindmap')">
+      <button type="button" class="btn" style="justify-content:flex-start; padding:12px;" onclick="closeModal('print-modal'); printReport('mindmap')">
         <div>
           <div style="font-weight:700;" data-i18n="printMmTitle">3. Mindmap-Struktur & Cluster (1 Seite A4)</div>
           <div style="font-size:11.5px; color:var(--muted);" data-i18n="printMmDesc">Herkunfts-Äste & Themen-Gruppen im Überblick</div>
@@ -618,17 +620,17 @@
   <div class="modal" style="max-width:680px;">
     <div class="modal-header">
       <h3 data-i18n="aiModalTitle">🤖 KI-Sync (Klartext-JSON Export / Import)</h3>
-      <button class="btn" onclick="closeModal('aisync-modal')">✕</button>
+      <button type="button" class="btn" onclick="closeModal('aisync-modal')">✕</button>
     </div>
     <div class="form-group">
       <label data-i18n="aiExportLabel">1. Aktueller Stand (ohne Passwort & ohne GitHub-Token)</label>
       <textarea id="ai-json-box" class="form-control" rows="8" style="font-family:monospace; font-size:12px;"></textarea>
     </div>
     <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between;">
-      <button class="btn" onclick="copyAiJson()" data-i18n="btnCopyJson">📋 JSON kopieren</button>
+      <button type="button" class="btn" onclick="copyAiJson()" data-i18n="btnCopyJson">📋 JSON kopieren</button>
       <div style="display:flex; gap:8px;">
-        <button class="btn btn-primary" onclick="importAiJson(true)" data-i18n="btnMergeJson">+ Merge (Aktualisieren & Neu)</button>
-        <button class="btn btn-danger" onclick="importAiJson(false)" data-i18n="btnReplaceJson">Komplett ersetzen</button>
+        <button type="button" class="btn btn-primary" onclick="importAiJson(true)" data-i18n="btnMergeJson">+ Merge (Aktualisieren & Neu)</button>
+        <button type="button" class="btn btn-danger" onclick="importAiJson(false)" data-i18n="btnReplaceJson">Komplett ersetzen</button>
       </div>
     </div>
   </div>
@@ -639,21 +641,21 @@
   <div class="modal" style="max-width:540px;">
     <div class="modal-header">
       <h3 data-i18n="guestModalTitle">👤 Schreibgeschützter Gast-Zugang (Vorgesetzter)</h3>
-      <button class="btn" onclick="closeModal('guest-modal')">✕</button>
+      <button type="button" class="btn" onclick="closeModal('guest-modal')">✕</button>
     </div>
     <div class="form-group">
       <label data-i18n="guestPwSet">Gast-Passwort festlegen</label>
       <input type="text" id="guest-gen-pw" class="form-control" value="ChefSync2026!" />
     </div>
-    <button class="btn btn-primary" onclick="generateGuestAccess()" data-i18n="btnGenGuest">Gast-Link & Datei generieren</button>
+    <button type="button" class="btn btn-primary" onclick="generateGuestAccess()" data-i18n="btnGenGuest">Gast-Link & Datei generieren</button>
     <div id="guest-result" class="hidden" style="margin-top:14px;">
       <div class="form-group">
         <label data-i18n="guestLinkLabel">Direkt-Link (schreibgeschützt, AES-256 verschlüsselt):</label>
         <input type="text" id="guest-link-out" class="form-control" readonly onclick="this.select()" />
       </div>
       <div style="display:flex; gap:8px;">
-        <button class="btn" onclick="copyGuestLink()" data-i18n="btnCopyLink">Link kopieren</button>
-        <button class="btn" onclick="downloadGuestJson()" data-i18n="btnDownloadGuest">guest-view.enc.json herunterladen</button>
+        <button type="button" class="btn" onclick="copyGuestLink()" data-i18n="btnCopyLink">Link kopieren</button>
+        <button type="button" class="btn" onclick="downloadGuestJson()" data-i18n="btnDownloadGuest">guest-view.enc.json herunterladen</button>
       </div>
     </div>
   </div>
@@ -664,7 +666,7 @@
   <div class="modal" style="max-width:540px;">
     <div class="modal-header">
       <h3 data-i18n="ghModalTitle">☁️ GitHub API Sync (verschlüsselter Tresor)</h3>
-      <button class="btn" onclick="closeModal('github-modal')">✕</button>
+      <button type="button" class="btn" onclick="closeModal('github-modal')">✕</button>
     </div>
     <div class="form-group">
       <label data-i18n="ghRepoLabel">Repository (Owner/Repo)</label>
@@ -678,9 +680,10 @@
       <label data-i18n="ghPatLabel">Personal Access Token (wird im Tresor mitverschlüsselt)</label>
       <input type="password" id="gh-token" class="form-control" />
     </div>
+    <div id="gh-modal-status" style="font-size:12px; margin-bottom:10px; font-weight:600; color:#dc2626;"></div>
     <div style="display:flex; gap:8px; justify-content:flex-end;">
-      <button class="btn" onclick="pullFromGithub()" data-i18n="btnGhPull">⬇️ Aus GitHub laden</button>
-      <button class="btn btn-primary" onclick="pushToGithub()" data-i18n="btnGhPush">⬆️ Ins GitHub-Repo pushen</button>
+      <button type="button" class="btn" onclick="pullFromGithub()" data-i18n="btnGhPull">⬇️ Aus GitHub laden</button>
+      <button type="button" class="btn btn-primary" onclick="pushToGithub()" data-i18n="btnGhPush">⬆️ Ins GitHub-Repo pushen</button>
     </div>
   </div>
 </div>
@@ -690,7 +693,7 @@
   <div class="modal" style="max-width:520px;">
     <div class="modal-header">
       <h3 data-i18n="colorModalTitle">🎨 Farbschema anpassen</h3>
-      <button class="btn" onclick="closeModal('color-modal')">✕</button>
+      <button type="button" class="btn" onclick="closeModal('color-modal')">✕</button>
     </div>
     <div class="form-group">
       <label data-i18n="colorPresetLabel">Preset wählen</label>
@@ -710,7 +713,7 @@
       <div class="form-group"><label>Q1 (Do)</label><input type="color" id="c-q1" class="form-control" onchange="updateCustomColors()" /></div>
     </div>
     <div style="display:flex; justify-content:flex-end; gap:8px;">
-      <button class="btn btn-primary" onclick="saveVault(); closeModal('color-modal');" data-i18n="btnSave">Speichern</button>
+      <button type="button" class="btn btn-primary" onclick="saveVault(); closeModal('color-modal');" data-i18n="btnSave">Speichern</button>
     </div>
   </div>
 </div>
@@ -1284,11 +1287,20 @@ function setLanguage(lang) {
 
 /* ======================== 2. STATE & SAMPLE DATA ======================== */
 const STORAGE_KEY = 'itssv_encrypted_vault_v4';
+const DEFAULT_COLORS = {
+  primary: '#0f172a',
+  accent: '#2563eb',
+  core: '#2563eb',
+  gap_itssv: '#d97706',
+  gap_orga: '#dc2626',
+  q1: '#dc2626'
+};
+
 let vaultState = {
   weeklyCapacity: 42,
   tasks: [],
   github: { repo: 'ergendoeper/myWorkDashboard', file: 'vault-data.enc.json', token: '' },
-  colors: { primary: '#0f172a', accent: '#2563eb', core: '#2563eb', gap_itssv: '#d97706', gap_orga: '#dc2626', q1: '#dc2626' }
+  colors: { ...DEFAULT_COLORS }
 };
 let masterPassword = null;
 let isGuestMode = false;
@@ -1298,6 +1310,44 @@ let currentView = 'dashboard';
 let weeklyHorizon = 8;
 let mmGroupingEnabled = true;
 let expandedClusters = {};
+
+function normalizeLoadedState(rawData, overrides = {}) {
+  const safeData = (rawData && typeof rawData === 'object') ? rawData : {};
+  const mergedColors = {
+    ...DEFAULT_COLORS,
+    ...((safeData.colors && typeof safeData.colors === 'object') ? safeData.colors : {})
+  };
+  const mergedGithub = {
+    repo: 'ergendoeper/myWorkDashboard',
+    file: 'vault-data.enc.json',
+    token: '',
+    ...((safeData.github && typeof safeData.github === 'object') ? safeData.github : {}),
+    ...overrides
+  };
+  if (!mergedGithub.file && mergedGithub.path) mergedGithub.file = mergedGithub.path;
+  if (!mergedGithub.token && mergedGithub.pat) mergedGithub.token = mergedGithub.pat;
+
+  const normalizedTasks = Array.isArray(safeData.tasks) ? safeData.tasks.map((tk, i) => ({
+    id: tk.id || ('task-' + i),
+    title: tk.title || 'Untitled',
+    description: tk.description || tk.notes || '',
+    origin: tk.origin || tk.category || 'core',
+    eisenhower: tk.eisenhower || ({ q1: 'do', q2: 'schedule', q3: 'delegate', q4: 'eliminate' }[tk.quadrant] || 'schedule'),
+    effortValue: Number(tk.effortValue ?? tk.hours ?? 0),
+    effortPeriod: tk.effortPeriod || tk.period || 'Woche',
+    type: tk.type || 'project',
+    kanbanStatus: tk.kanbanStatus || tk.status || 'backlog',
+    startDate: tk.startDate || '',
+    dueDate: tk.dueDate || ''
+  })) : [];
+
+  return {
+    weeklyCapacity: Number(safeData.weeklyCapacity) || 42,
+    tasks: normalizedTasks,
+    github: mergedGithub,
+    colors: mergedColors
+  };
+}
 
 function getSampleTasks() {
   return [
@@ -1355,13 +1405,17 @@ function bytesToBase64(bytes) {
 }
 
 function base64ToBytes(b64) {
-  const bin = atob(b64);
+  const normalized = b64.replace(/\s/g, '').replace(/-/g, '+').replace(/_/g, '/');
+  const bin = atob(normalized);
   const bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   return bytes;
 }
 
 async function deriveKey(password, salt) {
+  if (!window.crypto || !window.crypto.subtle) {
+    throw new Error('WebCrypto API nicht verfügbar (bitte über HTTPS öffnen).');
+  }
   const enc = new TextEncoder();
   const keyMat = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
   return crypto.subtle.deriveKey(
@@ -1389,10 +1443,9 @@ async function encryptPayload(obj, password) {
 
 async function decryptPayload(jsonStr, password) {
   const parsed = typeof jsonStr === 'string' ? JSON.parse(jsonStr) : jsonStr;
-  // Support both 'data' (v4) and 'ciphertext' (v2/v3) schemas!
   const cipherField = parsed.data || parsed.ciphertext;
   if (!parsed.salt || !parsed.iv || !cipherField) {
-    throw new Error('Invalid vault structure');
+    throw new Error('Ungültiges Tresor-Format');
   }
   const salt = base64ToBytes(parsed.salt);
   const iv = base64ToBytes(parsed.iv);
@@ -1403,14 +1456,45 @@ async function decryptPayload(jsonStr, password) {
 }
 
 function decodeGithubBase64Utf8(b64Content) {
-  const cleanB64 = b64Content.replace(/\s/g, '');
-  const bytes = base64ToBytes(cleanB64);
+  const bytes = base64ToBytes(b64Content);
   return new TextDecoder('utf-8').decode(bytes);
 }
 
 function encodeGithubBase64Utf8(str) {
   const bytes = new TextEncoder().encode(str);
   return bytesToBase64(bytes);
+}
+
+function sanitizeRepoName(rawRepo) {
+  return String(rawRepo || '')
+    .trim()
+    .replace(/^https?:\/\/(www\.)?github\.com\//i, '')
+    .replace(/\.git$/i, '')
+    .replace(/^\/+|\/+$/g, '');
+}
+
+async function fetchGithubFileText(repoInput, fileInput, tokenInput) {
+  const repo = sanitizeRepoName(repoInput);
+  const file = String(fileInput || '').trim().replace(/^\/+/, '');
+  const token = String(tokenInput || '').trim();
+  const headers = { 'Accept': 'application/vnd.github.v3+json' };
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+
+  const apiUrl = `https://api.github.com/repos/${repo}/contents/${file}?t=${Date.now()}`;
+  const res = await fetch(apiUrl, { headers });
+  if (!res.ok) {
+    throw new Error(`GitHub HTTP ${res.status} (${repo}/${file})`);
+  }
+  const meta = await res.json();
+  if (meta.content) {
+    return decodeGithubBase64Utf8(meta.content);
+  }
+  if (meta.download_url) {
+    const rawRes = await fetch(meta.download_url + `?t=${Date.now()}`, { headers: token ? { 'Authorization': `Bearer ${token}` } : {} });
+    if (!rawRes.ok) throw new Error(`GitHub Raw HTTP ${rawRes.status}`);
+    return await rawRes.text();
+  }
+  throw new Error('Leere Antwort von GitHub API');
 }
 
 /* ======================== 4. AUTH & STORAGE ======================== */
@@ -1427,53 +1511,43 @@ async function createNewVault() {
   if (pw.length < 4) { document.getElementById('auth-error').textContent = 'Min. 4 Zeichen'; return; }
   masterPassword = pw;
   isGuestMode = false;
-  vaultState.tasks = document.getElementById('create-sample').checked ? getSampleTasks() : [];
+  vaultState = normalizeLoadedState({
+    weeklyCapacity: 42,
+    tasks: document.getElementById('create-sample').checked ? getSampleTasks() : []
+  });
   await saveVault();
   enterApp();
 }
 
 async function unlockLocalVault() {
   const pw = document.getElementById('unlock-pw').value;
-  // Check current v4 storage, fallback to older storage keys if present
   const raw = localStorage.getItem(STORAGE_KEY)
     || localStorage.getItem('itssv_encrypted_vault_v3')
     || localStorage.getItem('itssv_encrypted_vault_v2');
   if (!raw) { document.getElementById('auth-error').textContent = t('errWrongPw'); return; }
   try {
     const data = await decryptPayload(raw, pw);
-    vaultState = { ...vaultState, ...data };
+    vaultState = normalizeLoadedState(data);
     masterPassword = pw;
     isGuestMode = false;
-    await saveVault(); // Migrate seamlessly to current key
+    await saveVault();
     enterApp();
   } catch (e) {
-    document.getElementById('auth-error').textContent = t('errWrongPw');
+    document.getElementById('auth-error').textContent = t('errWrongPw') + ' (' + e.message + ')';
   }
 }
 
 async function unlockFromGithub() {
-  const repo = document.getElementById('gh-login-repo').value.trim();
+  const repo = sanitizeRepoName(document.getElementById('gh-login-repo').value);
   const file = document.getElementById('gh-login-file').value.trim();
   const token = document.getElementById('gh-login-token').value.trim();
   const pw = document.getElementById('gh-login-pw').value;
-  document.getElementById('auth-error').textContent = '';
+  const errEl = document.getElementById('auth-error');
+  errEl.textContent = '...';
   try {
-    const headers = { 'Accept': 'application/vnd.github.v3+json' };
-    if (token) headers['Authorization'] = `Bearer ${token}`;
-    const res = await fetch(`https://api.github.com/repos/${repo}/contents/${file}?t=${Date.now()}`, { headers });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const meta = await res.json();
-    const content = decodeGithubBase64Utf8(meta.content);
+    const content = await fetchGithubFileText(repo, file, token);
     const data = await decryptPayload(content, pw);
-    vaultState = {
-      ...vaultState,
-      ...data,
-      github: {
-        repo,
-        file,
-        token: token || (data.github && (data.github.token || data.github.pat)) || ''
-      }
-    };
+    vaultState = normalizeLoadedState(data, { repo, file, ...(token ? { token } : {}) });
     if (data.readOnly || data.role === 'guest_readonly') {
       isGuestMode = true;
     } else {
@@ -1481,9 +1555,10 @@ async function unlockFromGithub() {
       isGuestMode = false;
       await saveVault();
     }
+    errEl.textContent = '';
     enterApp();
   } catch (e) {
-    document.getElementById('auth-error').textContent = t('errWrongPw') + ' (' + e.message + ')';
+    errEl.textContent = t('errWrongPw') + ' [' + e.message + ']';
   }
 }
 
@@ -1501,7 +1576,7 @@ async function unlockGuest() {
       payload = decodeURIComponent(atob(rawParam));
     }
     const data = await decryptPayload(payload, pw);
-    vaultState = { ...vaultState, ...data };
+    vaultState = normalizeLoadedState(data);
     isGuestMode = true;
     enterApp();
   } catch (e) {
@@ -1569,9 +1644,10 @@ function getOriginLabel(origin) {
 }
 
 function getOriginColor(origin) {
-  if (origin === 'core') return vaultState.colors.core || '#2563eb';
-  if (origin === 'gap_itssv') return vaultState.colors.gap_itssv || '#d97706';
-  return vaultState.colors.gap_orga || '#dc2626';
+  const c = vaultState.colors || DEFAULT_COLORS;
+  if (origin === 'core') return c.core || '#2563eb';
+  if (origin === 'gap_itssv') return c.gap_itssv || '#d97706';
+  return c.gap_orga || '#dc2626';
 }
 
 function getEisenLabel(e) {
@@ -1711,8 +1787,8 @@ function renderDashboard() {
       <td style="font-size:12px;">${tk.dueDate ? '🏁 ' + tk.dueDate : t('ongoing')}</td>
       <td style="font-size:12px;">${tk.type === 'project' ? t('typeProject') : t('typeRecurring')}</td>
       <td class="edit-only ${hideEdit ? 'hidden' : ''}">
-        <button class="btn" style="padding:4px 8px;" onclick="openTaskModal('${escapeAttr(tk.id)}')">✏️</button>
-        <button class="btn btn-danger" style="padding:4px 8px;" onclick="deleteTask('${escapeAttr(tk.id)}')">🗑️</button>
+        <button type="button" class="btn" style="padding:4px 8px;" onclick="openTaskModal('${escapeAttr(tk.id)}')">✏️</button>
+        <button type="button" class="btn btn-danger" style="padding:4px 8px;" onclick="deleteTask('${escapeAttr(tk.id)}')">🗑️</button>
       </td>
     </tr>`;
   }).join('');
@@ -1740,7 +1816,12 @@ function toggleAllClusters(open) {
 
 function toggleGrouping() {
   mmGroupingEnabled = !mmGroupingEnabled;
-  document.getElementById('btn-toggle-grouping').innerHTML = `✨ ${t('mmToggleGroup')}: ${mmGroupingEnabled ? 'ON' : 'OFF'}`;
+  document.getElementById('btn-toggle-grouping').innerHTML = `✨ <span data-i18n="mmToggleGroup">${t('mmToggleGroup')}</span>: ${mmGroupingEnabled ? 'ON' : 'OFF'}`;
+  renderMindmap();
+}
+
+function toggleClusterById(cid) {
+  expandedClusters[cid] = !expandedClusters[cid];
   renderMindmap();
 }
 
@@ -1789,7 +1870,7 @@ function renderMindmap() {
         const cSum = cTasks.reduce((s, x) => s + getWeeklyHours(x), 0);
 
         groupHtml += `<div class="mm-cluster">
-          <div class="mm-cluster-header" onclick="expandedClusters['${escapeAttr(cid)}']=!expandedClusters['${escapeAttr(cid)}']; renderMindmap();">
+          <div class="mm-cluster-header" onclick="toggleClusterById('${escapeAttr(cid)}')">
             <span>${isOpen ? '▼' : '▶'} ${escapeHtml(cName)} (${cTasks.length})</span>
             <span style="color:${br.color};">${formatEffort(cSum)}</span>
           </div>
@@ -2124,48 +2205,71 @@ function openGithubModal() {
   document.getElementById('gh-repo').value = vaultState.github?.repo || 'ergendoeper/myWorkDashboard';
   document.getElementById('gh-file').value = vaultState.github?.file || vaultState.github?.path || 'vault-data.enc.json';
   document.getElementById('gh-token').value = vaultState.github?.token || vaultState.github?.pat || '';
+  document.getElementById('gh-modal-status').textContent = '';
   document.getElementById('github-modal').classList.remove('hidden');
 }
 
 async function pushToGithub() {
-  const repo = document.getElementById('gh-repo').value.trim();
+  const repo = sanitizeRepoName(document.getElementById('gh-repo').value);
   const file = document.getElementById('gh-file').value.trim();
   const token = document.getElementById('gh-token').value.trim();
+  const statusEl = document.getElementById('gh-modal-status');
+  statusEl.style.color = '#2563eb';
+  statusEl.textContent = 'Pushing...';
+
   vaultState.github = { repo, file, token };
   await saveVault();
-  const encContent = await encryptPayload(vaultState, masterPassword);
-  const b64 = encodeGithubBase64Utf8(encContent);
+  try {
+    const encContent = await encryptPayload(vaultState, masterPassword);
+    const b64 = encodeGithubBase64Utf8(encContent);
 
-  let sha = undefined;
-  const getRes = await fetch(`https://api.github.com/repos/${repo}/contents/${file}`, {
-    headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github.v3+json' }
-  });
-  if (getRes.ok) { const meta = await getRes.json(); sha = meta.sha; }
+    let sha = undefined;
+    const getRes = await fetch(`https://api.github.com/repos/${repo}/contents/${file}?t=${Date.now()}`, {
+      headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github.v3+json' }
+    });
+    if (getRes.ok) { const meta = await getRes.json(); sha = meta.sha; }
 
-  const putRes = await fetch(`https://api.github.com/repos/${repo}/contents/${file}`, {
-    method: 'PUT',
-    headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ message: 'Update encrypted vault', content: b64, sha })
-  });
-  if (putRes.ok) { closeModal('github-modal'); alert('✓ GitHub Sync OK'); }
-  else { alert('GitHub Error: ' + putRes.status); }
+    const putRes = await fetch(`https://api.github.com/repos/${repo}/contents/${file}`, {
+      method: 'PUT',
+      headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: 'Update encrypted vault', content: b64, sha })
+    });
+    if (putRes.ok) {
+      statusEl.style.color = '#16a34a';
+      statusEl.textContent = '✓ GitHub Sync OK';
+      setTimeout(() => closeModal('github-modal'), 800);
+    } else {
+      statusEl.style.color = '#dc2626';
+      statusEl.textContent = 'GitHub HTTP Error: ' + putRes.status;
+    }
+  } catch (e) {
+    statusEl.style.color = '#dc2626';
+    statusEl.textContent = 'Error: ' + e.message;
+  }
 }
 
 async function pullFromGithub() {
-  const repo = document.getElementById('gh-repo').value.trim();
+  const repo = sanitizeRepoName(document.getElementById('gh-repo').value);
   const file = document.getElementById('gh-file').value.trim();
   const token = document.getElementById('gh-token').value.trim();
-  const res = await fetch(`https://api.github.com/repos/${repo}/contents/${file}?t=${Date.now()}`, {
-    headers: token ? { 'Authorization': `Bearer ${token}` } : {}
-  });
-  if (!res.ok) return alert('GitHub Error: ' + res.status);
-  const meta = await res.json();
-  const content = decodeGithubBase64Utf8(meta.content);
-  const data = await decryptPayload(content, masterPassword);
-  vaultState = { ...vaultState, ...data, github: { repo, file, token } };
-  await saveVault();
-  closeModal('github-modal');
-  renderAll();
+  const statusEl = document.getElementById('gh-modal-status');
+  statusEl.style.color = '#2563eb';
+  statusEl.textContent = 'Loading...';
+
+  try {
+    const content = await fetchGithubFileText(repo, file, token);
+    const data = await decryptPayload(content, masterPassword);
+    vaultState = normalizeLoadedState(data, { repo, file, ...(token ? { token } : {}) });
+    await saveVault();
+    applyColorsToDom();
+    renderAll();
+    statusEl.style.color = '#16a34a';
+    statusEl.textContent = `✓ ${vaultState.tasks.length} Aufgaben geladen!`;
+    setTimeout(() => closeModal('github-modal'), 800);
+  } catch (e) {
+    statusEl.style.color = '#dc2626';
+    statusEl.textContent = 'Fehler beim Laden: ' + e.message;
+  }
 }
 
 function openPrintModal() { document.getElementById('print-modal').classList.remove('hidden'); }
@@ -2232,12 +2336,13 @@ function printReport(mode) {
 }
 
 function openColorModal() {
-  document.getElementById('c-primary').value = vaultState.colors.primary || '#0f172a';
-  document.getElementById('c-accent').value = vaultState.colors.accent || '#2563eb';
-  document.getElementById('c-core').value = vaultState.colors.core || '#2563eb';
-  document.getElementById('c-gap-itssv').value = vaultState.colors.gap_itssv || '#d97706';
-  document.getElementById('c-gap-orga').value = vaultState.colors.gap_orga || '#dc2626';
-  document.getElementById('c-q1').value = vaultState.colors.q1 || '#dc2626';
+  const c = vaultState.colors || DEFAULT_COLORS;
+  document.getElementById('c-primary').value = c.primary || '#0f172a';
+  document.getElementById('c-accent').value = c.accent || '#2563eb';
+  document.getElementById('c-core').value = c.core || '#2563eb';
+  document.getElementById('c-gap-itssv').value = c.gap_itssv || '#d97706';
+  document.getElementById('c-gap-orga').value = c.gap_orga || '#dc2626';
+  document.getElementById('c-q1').value = c.q1 || '#dc2626';
   document.getElementById('color-modal').classList.remove('hidden');
 }
 function applyColorPreset(p) {
@@ -2248,7 +2353,7 @@ function applyColorPreset(p) {
     forest: { primary: '#14532d', accent: '#15803d', core: '#15803d', gap_itssv: '#ca8a04', gap_orga: '#b91c1c', q1: '#b91c1c' }
   };
   if (presets[p]) {
-    vaultState.colors = presets[p];
+    vaultState.colors = { ...presets[p] };
     openColorModal();
     applyColorsToDom();
     renderAll();
@@ -2267,17 +2372,18 @@ function updateCustomColors() {
   renderAll();
 }
 function applyColorsToDom() {
+  const c = vaultState.colors || DEFAULT_COLORS;
   const r = document.documentElement.style;
-  r.setProperty('--primary', vaultState.colors.primary);
-  r.setProperty('--accent', vaultState.colors.accent);
-  r.setProperty('--core', vaultState.colors.core);
-  r.setProperty('--gap-itssv', vaultState.colors.gap_itssv);
-  r.setProperty('--gap-orga', vaultState.colors.gap_orga);
+  r.setProperty('--primary', c.primary);
+  r.setProperty('--accent', c.accent);
+  r.setProperty('--core', c.core);
+  r.setProperty('--gap-itssv', c.gap_itssv);
+  r.setProperty('--gap-orga', c.gap_orga);
 }
 
 function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
-function escapeAttr(s) { return String(s).replace(/'/g, "\\'"); }
+function escapeAttr(s) { return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, "\\'"); }
 
 // Init
 setLanguage(currentLang);
